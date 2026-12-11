@@ -1,6 +1,6 @@
 # AIGC-Gateway-Runtime
 
-> 面向亿级用户创作产品（剪映 / CapCut / 即梦 / 醒图）的**高并发 AI 推理网关与异步 AIGC 长任务 DAG 调度中台**。
+> 创作 Agent 面试实战：**单机 AI 推理网关与异步 AIGC 长任务 DAG 调度原型**。围绕大规模创作产品的工程问题设计，尚无生产规模或真实 GPU 容量验证。
 
 [![Python 3.11+](https://img.shields.io/badge/python-3.11+-blue.svg)](https://www.python.org/downloads/)
 [![Zero Core Dependencies](https://img.shields.io/badge/dependencies-stdlib%20only-brightgreen.svg)]()
@@ -11,7 +11,7 @@
 AIGC 能力（文生视频 T2V、图生视频 I2V、AI 配音 TTS、文案改写、智能剪辑）与传统 CRUD 后端有本质差异：
 1. **不能只按 QPS 限流**：一个 32k 上下文规划请求消耗的算力是一个短文案请求的近百倍，必须做 **RPM + TPM 双维度原子令牌桶限流** 与 **完成后 Token 差额退还**。
 2. **下游模型天然抖动**：单一模型商在高峰期可能出现高失败率或长尾延迟，必须引入 **EWMA 延迟感知路由 + 三态熔断器（Closed / Open / Half-Open）+ 主备自动 Failover**。
-3. **长耗时异步与防重复扣费**：文生视频耗时 10s–120s，不能阻塞 HTTP 线程，且弱网重试极易造成重复 GPU 扣费，必须通过 **SQLite WAL 原子 `Idempotency-Key` + 载荷指纹 409 冲突检测 + 异步状态机 + 指数退避 Full Jitter + 死信队列（DLQ）** 保障恰好一次执行。
+3. **长耗时异步与防重复执行**：通过 **SQLite WAL 原子 `Idempotency-Key` + 载荷指纹 409 冲突检测 + 异步状态机 + 指数退避 Full Jitter + 死信队列（DLQ）** 合并单进程内重复提交。进程崩溃、外部执行后超时与供应商计费需要额外对账机制，不能据此保证端到端恰好一次。
 4. **多业务隔离与链路加速**：慢速 T2V 队列不能打垮快响应的改写/配音服务（**Bulkhead 舱壁隔离**），同一创作请求内的多镜头生成与配音必须通过 **异步 DAG 扇出/扇入并行调度** 压低端到端延迟。
 
 ## 2. 系统架构
@@ -24,7 +24,7 @@ flowchart LR
     CACHE -- "Hit" --> HTTP
     CACHE -- "Miss" --> ROUTER["Smart Model Router<br/>复杂度分级 + EWMA延迟路由 + Failover"]
     ROUTER --> CB["Three-State Circuit Breaker<br/>CLOSED / OPEN / HALF_OPEN"]
-    CB --> UP["上游模型集群<br/>Doubao / DeepSeek / OpenAI"]
+    CB --> UP["默认模拟 Provider / 可配置真实文本 Chat 上游"]
 
     HTTP --> IDEM[("SQLite WAL Idempotency Store<br/>并发锁 + 载荷指纹 409 检测")]
     IDEM --> DAG["Async DAG Scheduler<br/>Kahn拓扑判环 + 并发扇出扇入"]
@@ -71,3 +71,27 @@ PYTHONPATH=src python -m aigc_gateway.cli serve --host 127.0.0.1 --port 8088
 - **Day 1（2026-12-11）**：完成 AI 推理网关核心治理组件（RPM/TPM 限流、三态熔断、两级语义缓存、智能路由与 SSE 流式）、异步 AIGC DAG 调度与幂等中台、HTTP 服务与 4 组混沌压测（实测数据见 `docs/experiments/day1_chaos_benchmark.md` 与 `reports/runs/day1_chaos_bench/`）。
 - **Day 2（计划）**：对接真实上游 OpenAI 兼容端点（Doubao Ark / DeepSeek）并与 `CutFlow-Agent` 联调端到端流量，补充真实 TTFT/TPOT 与 Cost 监控报表。
 - **Day 3（计划）**：补充高并发压力测试（200 并发连接）与 Redis 分布式限流/幂等演进方案对比文档。
+
+## 6. 2026-12-11 提前完成的 Day 2/3 工程增量
+
+以上 Day 1 历史保留；工程增量的实际实现与运行日期是 12 月 11 日，不预写未来日期，也不倒签 Commit。
+
+- `LiveOpenAIProxyProvider` / 别名 `OpenAICompatibleUpstreamProvider`：文本 Chat Completions HTTP 代理，保留 system/user/assistant 消息、temperature、response_format 与最大输出参数。OpenAI、DeepSeek、Ark 等端点需由用户设置兼容 base URL 和模型名；未配置时始终使用明确的模拟模式。
+- SSE 逐帧转发与 flush；本地 fixture 测试证明首块在上游结束前已被客户端收到。首块之前可切换上游；输出开始后出现错误则终止并报告错误，不能混接另一模型的回答。
+- 失败 EWMA 惩罚 + 熔断协作；缓存按 tenant/model/完整 messages 和参数隔离，带消息历史时禁用近似匹配。`X-Tenant-Id` 只是本地演示标签，不是鉴权。
+- 200 条 TCP 连接屏障同时放行的混合压测；按缓存、未缓存、限流、DAG 及 HTTP 状态分别输出 P50/P95/P99。原始证据记录 SHA、source hashes、测试stdout、逐请求结果、运行环境和指标快照。
+- [分布式演进方案](docs/distributed_evolution.md)及 [Redis 双桶 Lua](scripts/redis_dual_bucket.lua)。Redis/MQ/GPU 集群没有部署验证，不能作为已落地生产能力。
+
+Windows 复现（在仓库目录，Python 3.11+）：
+
+```powershell
+$env:PYTHONPATH="src"
+python -m pytest -q
+python scripts/run_day3_load_200.py
+# 使用已在本地设置的 OPENAI_API_KEY、OPENAI_BASE_URL、OPENAI_MODEL：
+python -m aigc_gateway.cli serve --live-upstream --host 127.0.0.1 --port 8088
+```
+
+`--live-upstream` 未配置必要环境变量会失败，绝不悄悄退回模拟并声称真实模型成功。密钥仅从环境读取，不进入日志。模拟上游不是豆包/DeepSeek的真实调用；Day 1 的 GPU 计费数字实为 sleep handler 调用计数，缓存加速是本机模拟负载结果。外部模型质量与账单需单独实测。
+
+HTTP 代理是文本 Chat Completions 子集，未支持工具调用、图片/语音输入、全量 OpenAI 参数和生产身份鉴权。响应保留上游 choices/usage，未知 usage 不伪造、未知 cost 为 null。`auto/fast/pro` 是路由提示，live provider 映射至配置的具体模型。压测服务为 stdlib ThreadingHTTPServer，适合本地学习与验证，不能据一次突发压测推出持续容量。

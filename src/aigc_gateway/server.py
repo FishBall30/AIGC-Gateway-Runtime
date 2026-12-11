@@ -9,6 +9,8 @@ from __future__ import annotations
 
 import asyncio
 import json
+import concurrent.futures
+import os
 import threading
 import time
 import uuid
@@ -18,11 +20,11 @@ from typing import Any
 
 from .idempotency import IdempotencyConflictError, IdempotencyStore
 from .observability import MetricsRegistry
-from .router import AIInferenceGateway, ModelProvider, ProviderSpec
+from .router import AIInferenceGateway, LiveOpenAIProxyProvider, ModelProvider, ProviderSpec
 from .task_runtime import AIGCJob, AIGCTaskRuntime, AsyncDAGScheduler, DAGCycleError, DAGNode
 
 
-def build_default_gateway_stack() -> tuple[AIInferenceGateway, AIGCTaskRuntime, AsyncDAGScheduler, MetricsRegistry]:
+def build_default_gateway_stack(*, live_upstream: bool = False) -> tuple[AIInferenceGateway, AIGCTaskRuntime, AsyncDAGScheduler, MetricsRegistry]:
     """Builds a ready-to-serve gateway + async AIGC runtime stack."""
     providers = [
         ModelProvider(ProviderSpec("doubao-fast-primary", "doubao-lite", "fast", base_latency_ms=14.0, cost_per_1k_tokens=0.0008), seed=1),
@@ -30,6 +32,11 @@ def build_default_gateway_stack() -> tuple[AIInferenceGateway, AIGCTaskRuntime, 
         ModelProvider(ProviderSpec("doubao-pro-primary", "doubao-pro-32k", "pro", base_latency_ms=30.0, cost_per_1k_tokens=0.0040), seed=3),
         ModelProvider(ProviderSpec("openai-pro-backup", "gpt-4o-mini", "pro", base_latency_ms=36.0, cost_per_1k_tokens=0.0050), seed=4),
     ]
+    if live_upstream:
+        providers = [LiveOpenAIProxyProvider(
+            ProviderSpec("configured-upstream", os.environ["OPENAI_MODEL"], "pro"),
+            base_url=os.environ["OPENAI_BASE_URL"], api_key=os.environ["OPENAI_API_KEY"],
+        )]
     gateway = AIInferenceGateway(providers)
     runtime = AIGCTaskRuntime(idempotency_store=IdempotencyStore(":memory:"))
 
@@ -60,18 +67,22 @@ class GatewayHTTPServer:
         runtime: AIGCTaskRuntime | None = None,
         scheduler: AsyncDAGScheduler | None = None,
         metrics: MetricsRegistry | None = None,
+        live_upstream: bool = False,
     ) -> None:
-        g, r, s, m = build_default_gateway_stack()
+        g, r, s, m = build_default_gateway_stack(live_upstream=live_upstream)
         self.gateway = gateway or g
         self.runtime = runtime or r
-        self.scheduler = scheduler or s
+        self.scheduler = scheduler or (AsyncDAGScheduler(self.runtime) if runtime else s)
         self.metrics = metrics or m
 
         self._loop = asyncio.new_event_loop()
         self._loop_thread = threading.Thread(target=self._run_loop, daemon=True)
         self._loop_thread.start()
 
-        self._httpd = ThreadingHTTPServer((host, port), self._make_handler())
+        class _HTTPServer(ThreadingHTTPServer):
+            request_queue_size = 256
+            daemon_threads = True
+        self._httpd = _HTTPServer((host, port), self._make_handler())
         self.host, self.port = self._httpd.server_address
         self._server_thread: threading.Thread | None = None
 
@@ -81,7 +92,11 @@ class GatewayHTTPServer:
 
     def _run_coro(self, coro: Any) -> Any:
         fut = asyncio.run_coroutine_threadsafe(coro, self._loop)
-        return fut.result(timeout=30.0)
+        try:
+            return fut.result(timeout=30.0)
+        except concurrent.futures.TimeoutError:
+            fut.cancel()
+            raise
 
     def start_background(self) -> None:
         self._server_thread = threading.Thread(target=self._httpd.serve_forever, daemon=True)
@@ -93,8 +108,17 @@ class GatewayHTTPServer:
     def shutdown(self) -> None:
         self._httpd.shutdown()
         self._httpd.server_close()
+        async def cleanup():
+            current = asyncio.current_task()
+            pending = [t for t in asyncio.all_tasks() if t is not current]
+            for task in pending:
+                task.cancel()
+            await asyncio.gather(*pending, return_exceptions=True)
+            await self._loop.shutdown_asyncgens()
+        self._run_coro(cleanup())
         self._loop.call_soon_threadsafe(self._loop.stop)
         self._loop_thread.join(timeout=2.0)
+        self._loop.close()
         self.runtime.idempotency_store.close()
 
     def _make_handler(self):
@@ -124,8 +148,13 @@ class GatewayHTTPServer:
 
             def _read_json(self) -> dict[str, Any]:
                 length = int(self.headers.get("Content-Length", "0"))
+                if length < 0 or length > 1024 * 1024:
+                    raise ValueError("Request body must be at most 1 MiB")
                 raw = self.rfile.read(length) if length > 0 else b"{}"
-                return json.loads(raw.decode("utf-8"))
+                result = json.loads(raw.decode("utf-8"))
+                if not isinstance(result, dict):
+                    raise ValueError("JSON body must be an object")
+                return result
 
             def do_GET(self) -> None:
                 trace_id = self.headers.get("X-Trace-Id") or uuid.uuid4().hex[:16]
@@ -151,39 +180,76 @@ class GatewayHTTPServer:
                 self._send_json(HTTPStatus.NOT_FOUND, {"error": f"Unknown path: {self.path}"})
 
             def do_POST(self) -> None:
+                try:
+                    self._do_post()
+                except concurrent.futures.TimeoutError:
+                    self._send_json(504, {"error": "Request deadline exceeded"})
+                except (KeyError, ValueError, TypeError):
+                    self._send_json(400, {"error": "Invalid request shape or values"})
+                except (BrokenPipeError, ConnectionResetError):
+                    self.close_connection = True
+                except Exception:
+                    self._send_json(500, {"error": "Internal request execution failed"})
+
+            def _do_post(self) -> None:
                 trace_id = self.headers.get("X-Trace-Id") or uuid.uuid4().hex[:16]
                 t0 = time.perf_counter()
                 try:
                     body = self._read_json()
-                except json.JSONDecodeError as exc:
+                except (ValueError, UnicodeError) as exc:
                     self._send_json(HTTPStatus.BAD_REQUEST, {"error": f"Invalid JSON: {exc}"})
                     return
 
                 if self.path == "/v1/chat/completions":
                     tenant = self.headers.get("X-Tenant-Id", "default")
                     messages = body.get("messages") or []
+                    if not isinstance(messages, list) or any(not isinstance(m, dict) or m.get("role") not in {"system", "user", "assistant", "developer"} or not isinstance(m.get("content"), str) for m in messages):
+                        self._send_json(400, {"error": "Only text messages with valid roles are supported"})
+                        return
                     prompt = body.get("prompt") or (messages[-1]["content"] if messages else "")
+                    if not isinstance(prompt, str) or not prompt:
+                        self._send_json(400, {"error": "A non-empty prompt or messages is required"})
+                        return
                     model = body.get("model", "auto")
-                    stream = bool(body.get("stream", False))
+                    if not isinstance(model, str):
+                        self._send_json(400, {"error": "model must be a string"})
+                        return
+                    options = {k: body[k] for k in ("messages", "temperature", "top_p", "response_format", "max_tokens", "max_completion_tokens", "stop", "seed") if k in body}
+                    if any(type(options[k]) is not int or options[k] <= 0 for k in ("max_tokens", "max_completion_tokens") if k in options):
+                        self._send_json(400, {"error": "Token limits must be positive integers"})
+                        return
+                    if "stream" in body and not isinstance(body["stream"], bool):
+                        self._send_json(400, {"error": "stream must be boolean"})
+                        return
+                    stream = body.get("stream", False)
 
                     if stream:
-                        # Stream real Server-Sent Events frames
-                        async def _collect_sse() -> list[bytes]:
-                            chunks: list[bytes] = []
-                            async for frame in parent.gateway.stream_sse(tenant_id=tenant, prompt=prompt, model=model):
-                                chunks.append(frame.encode("utf-8"))
-                            return chunks
-
-                        frames = parent._run_coro(_collect_sse())
-                        payload = b"".join(frames)
-                        self.send_response(HTTPStatus.OK)
-                        self.send_header("Content-Type", "text/event-stream; charset=utf-8")
-                        self.send_header("Cache-Control", "no-cache")
-                        self.send_header("X-Trace-Id", trace_id)
-                        self.send_header("Content-Length", str(len(payload)))
-                        self.end_headers()
-                        self.wfile.write(payload)
-                        parent.metrics.inc_counter("gateway_requests_total", endpoint="chat_stream", status="200")
+                        generator = parent.gateway.stream_sse(tenant_id=tenant, prompt=prompt, model=model, request_options=options or None)
+                        async def next_frame():
+                            return await anext(generator, None)
+                        status = 200
+                        try:
+                            frame = parent._run_coro(next_frame())
+                            if frame and '"status": 429' in frame:
+                                status = 429
+                            elif frame and '"status": 503' in frame:
+                                status = 503
+                            self.send_response(status)
+                            self.send_header("Content-Type", "text/event-stream; charset=utf-8")
+                            self.send_header("Cache-Control", "no-cache")
+                            self.send_header("X-Trace-Id", trace_id)
+                            self.send_header("Connection", "close")
+                            self.end_headers()
+                            self.close_connection = True
+                            while frame is not None:
+                                self.wfile.write(frame.encode("utf-8"))
+                                self.wfile.flush()
+                                frame = parent._run_coro(next_frame())
+                        except (BrokenPipeError, ConnectionResetError, concurrent.futures.TimeoutError):
+                            status = 499
+                        finally:
+                            parent._run_coro(generator.aclose())
+                        parent.metrics.inc_counter("gateway_requests_total", endpoint="chat_stream", status=str(status))
                         parent.metrics.observe_latency("gateway_request_ms", (time.perf_counter() - t0) * 1000.0)
                         return
 
@@ -193,6 +259,7 @@ class GatewayHTTPServer:
                             prompt=prompt,
                             model=model,
                             use_cache=bool(body.get("use_cache", True)),
+                            request_options=options or None,
                         )
                     )
                     elapsed_ms = (time.perf_counter() - t0) * 1000.0
@@ -201,6 +268,9 @@ class GatewayHTTPServer:
                     headers = dict(resp.headers)
                     headers["X-Trace-Id"] = trace_id
                     if resp.ok:
+                        resp.data.setdefault("id", "chatcmpl-" + trace_id)
+                        resp.data.setdefault("object", "chat.completion")
+                        resp.data.setdefault("choices", [{"index": 0, "message": {"role": "assistant", "content": resp.data.get("content", "")}, "finish_reason": "stop"}])
                         self._send_json(resp.status_code, resp.data, headers)
                     else:
                         self._send_json(resp.status_code, {"error": resp.error}, headers)
@@ -210,6 +280,9 @@ class GatewayHTTPServer:
                     lane = body.get("lane", "t2v")
                     payload = body.get("payload") or {}
                     idem_key = self.headers.get("Idempotency-Key") or body.get("idempotency_key")
+                    if not isinstance(lane, str) or not isinstance(payload, dict) or (idem_key is not None and (not isinstance(idem_key, str) or not idem_key or len(idem_key) > 256)):
+                        self._send_json(400, {"error": "Invalid lane, payload or idempotency key"})
+                        return
                     try:
                         job, disp = parent._run_coro(
                             parent.runtime.submit(lane, payload, idempotency_key=idem_key)
@@ -232,6 +305,13 @@ class GatewayHTTPServer:
 
                 if self.path == "/v1/aigc/dag":
                     raw_nodes = body.get("nodes") or []
+                    if not isinstance(raw_nodes, list) or not raw_nodes or len(raw_nodes) > 128:
+                        self._send_json(400, {"error": "nodes must contain 1 to 128 nodes"})
+                        return
+                    for node in raw_nodes:
+                        if not isinstance(node, dict) or not isinstance(node.get("node_id"), str) or not node["node_id"] or not isinstance(node.get("lane"), str) or not isinstance(node.get("payload", {}), dict) or not isinstance(node.get("depends_on", []), list) or any(not isinstance(dep, str) for dep in node.get("depends_on", [])):
+                            self._send_json(400, {"error": "Invalid DAG node shape"})
+                            return
                     dag_nodes = [
                         DAGNode(
                             node_id=n["node_id"],

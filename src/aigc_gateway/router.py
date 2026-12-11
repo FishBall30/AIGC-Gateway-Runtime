@@ -11,9 +11,13 @@ Supports:
 from __future__ import annotations
 
 import asyncio
+import hashlib
 import json
 import random
 import time
+import urllib.error
+import urllib.parse
+import urllib.request
 from dataclasses import dataclass, field
 from typing import Any, AsyncIterator
 
@@ -48,13 +52,14 @@ class ModelProvider:
     def update_ewma(self, observed_ms: float, alpha: float = 0.3) -> None:
         self.ewma_latency_ms = alpha * observed_ms + (1.0 - alpha) * self.ewma_latency_ms
 
-    async def complete(self, prompt: str, *, max_tokens: int = 128) -> dict[str, Any]:
+    async def complete(self, prompt: str, *, max_tokens: int = 128, request_options: dict | None = None) -> dict[str, Any]:
         self.total_calls += 1
         t0 = time.perf_counter()
         delay_ms = self.spec.base_latency_ms + self.spec.extra_spike_latency_ms + self._rng.uniform(0, 6.0)
         await asyncio.sleep(delay_ms / 1000.0)
         if self.spec.failure_rate > 0 and self._rng.random() < self.spec.failure_rate:
             self.failed_calls += 1
+            self.update_ewma(max(self.spec.base_latency_ms * 8, delay_ms))
             raise RuntimeError(f"Provider '{self.spec.name}' upstream 503 overloaded")
 
         latency_ms = (time.perf_counter() - t0) * 1000.0
@@ -77,7 +82,7 @@ class ModelProvider:
             "latency_ms": round(latency_ms, 2),
         }
 
-    async def stream_complete(self, prompt: str, *, chunks: int = 6) -> AsyncIterator[dict[str, Any]]:
+    async def stream_complete(self, prompt: str, *, chunks: int = 6, request_options: dict | None = None) -> AsyncIterator[dict[str, Any]]:
         """Yields incremental SSE-ready deltas with real TTFT/TPOT timestamps."""
         self.total_calls += 1
         t0 = time.perf_counter()
@@ -85,6 +90,7 @@ class ModelProvider:
         await asyncio.sleep(ttft_delay)
         if self.spec.failure_rate > 0 and self._rng.random() < self.spec.failure_rate:
             self.failed_calls += 1
+            self.update_ewma(max(self.spec.base_latency_ms * 8, ttft_delay * 1000))
             raise RuntimeError(f"Provider '{self.spec.name}' stream handshake 503")
 
         tokens = [f"chunk_{i} " for i in range(1, chunks + 1)]
@@ -105,6 +111,123 @@ class ModelProvider:
                 "done": idx == len(tokens) - 1,
             }
         self.update_ewma((time.perf_counter() - t0) * 1000.0)
+
+
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        raise RuntimeError("Upstream redirect rejected")
+
+
+class LiveOpenAIProxyProvider(ModelProvider):
+    """Text Chat Completions adapter; credentials never enter errors or results.
+
+    urllib socket operations run outside the event loop. Read-ahead is one SSE line;
+    socket timeouts and size limits bound slow or malformed upstreams. This is not
+    a general OpenAI API proxy (images, audio and tool calls are out of scope).
+    """
+
+    def __init__(self, spec: ProviderSpec, *, base_url: str, api_key: str,
+                 timeout_s: float = 15.0) -> None:
+        super().__init__(spec)
+        url = urllib.parse.urlsplit(base_url)
+        if url.scheme not in {"http", "https"} or not url.hostname or url.username or url.password or url.query or url.fragment:
+            raise ValueError("base_url must be an HTTP(S) endpoint without credentials/query")
+        if url.scheme == "http" and url.hostname not in {"127.0.0.1", "localhost", "::1"}:
+            raise ValueError("Remote upstream requires HTTPS")
+        if not api_key or timeout_s <= 0:
+            raise ValueError("api_key and positive timeout_s are required")
+        self.base_url = base_url.rstrip("/")
+        self._api_key = api_key
+        self.timeout_s = timeout_s
+        self._opener = urllib.request.build_opener(_NoRedirect())
+
+    def _open(self, prompt: str, stream: bool, max_tokens: int, request_options: dict | None):
+        opts = request_options or {}
+        payload = {k: opts[k] for k in ("messages", "temperature", "top_p", "response_format", "max_tokens", "max_completion_tokens", "stop", "seed") if k in opts}
+        payload.setdefault("messages", [{"role": "user", "content": prompt}])
+        if "max_tokens" not in payload and "max_completion_tokens" not in payload:
+            payload["max_tokens"] = max_tokens
+        payload.update(model=self.spec.model, stream=stream)
+        if stream:
+            payload["stream_options"] = {"include_usage": True}
+        req = urllib.request.Request(self.base_url + "/chat/completions",
+            data=json.dumps(payload, ensure_ascii=False).encode("utf-8"),
+            headers={"Content-Type": "application/json", "Authorization": "Bearer " + self._api_key}, method="POST")
+        try:
+            return self._opener.open(req, timeout=self.timeout_s)
+        except urllib.error.HTTPError as exc:
+            code = exc.code
+            exc.close()
+            raise RuntimeError(f"Upstream HTTP {code}") from None
+        except (urllib.error.URLError, TimeoutError, OSError):
+            raise RuntimeError("Upstream connection failed or timed out") from None
+
+    async def complete(self, prompt: str, *, max_tokens: int = 128, request_options: dict | None = None):
+        self.total_calls += 1
+        started = time.perf_counter()
+        def read():
+            with self._open(prompt, False, max_tokens, request_options) as response:
+                raw = response.read(4 * 1024 * 1024 + 1)
+                if len(raw) > 4 * 1024 * 1024:
+                    raise ValueError("Upstream response exceeds size limit")
+                value = json.loads(raw)
+                content = value["choices"][0]["message"]["content"]
+                if not isinstance(content, str):
+                    raise ValueError("Upstream must return text content")
+                return value, content
+        try:
+            value, content = await asyncio.to_thread(read)
+        except Exception:
+            self.failed_calls += 1
+            self.update_ewma(max(self.spec.base_latency_ms * 8, (time.perf_counter() - started) * 1000))
+            raise RuntimeError("Upstream completion failed") from None
+        elapsed = (time.perf_counter() - started) * 1000
+        self.update_ewma(elapsed)
+        value.update(provider=self.spec.name, tier=self.spec.tier, content=content, latency_ms=round(elapsed, 2), cost_usd=None)
+        # Missing usage stays unknown; do not invent billing or refund tokens.
+        value.setdefault("usage", {})
+        return value
+
+    async def stream_complete(self, prompt: str, *, chunks: int = 6, request_options: dict | None = None):
+        self.total_calls += 1
+        started = time.perf_counter()
+        response = None
+        try:
+            response = await asyncio.to_thread(self._open, prompt, True, 128, request_options)
+            if "text/event-stream" not in response.headers.get("Content-Type", ""):
+                raise ValueError("Expected SSE response")
+            data_lines = []
+            consumed = 0
+            while True:
+                line = await asyncio.to_thread(response.readline, 65537)
+                consumed += len(line)
+                if len(line) > 65536 or consumed > 4 * 1024 * 1024:
+                    raise ValueError("SSE exceeds size limit")
+                if not line:
+                    raise ValueError("SSE ended without DONE")
+                text = line.decode("utf-8").rstrip("\r\n")
+                if text.startswith("data:"):
+                    data_lines.append(text[5:].lstrip(" "))
+                elif not text and data_lines:
+                    data = "\n".join(data_lines)
+                    data_lines.clear()
+                    if data == "[DONE]":
+                        self.update_ewma((time.perf_counter() - started) * 1000)
+                        return
+                    value = json.loads(data)
+                    if not isinstance(value, dict) or "error" in value:
+                        raise ValueError("Invalid upstream SSE event")
+                    yield value
+        except Exception:
+            self.failed_calls += 1
+            self.update_ewma(max(self.spec.base_latency_ms * 8, (time.perf_counter() - started) * 1000))
+            raise RuntimeError("Upstream stream failed") from None
+        finally:
+            if response is not None:
+                await asyncio.to_thread(response.close)
+
+
+OpenAICompatibleUpstreamProvider = LiveOpenAIProxyProvider
 
 
 @dataclass
@@ -152,6 +275,13 @@ class AIInferenceGateway:
         self.rate_limited_count = 0
 
     @staticmethod
+    def estimate_tokens(prompt: str, options: dict | None = None) -> int:
+        options = options or {}
+        text = json.dumps(options.get("messages", [{"content": prompt}]), ensure_ascii=False)
+        # Conservative byte budget, not a model tokenizer. Unknown usage is not refunded.
+        return len(text.encode("utf-8")) + int(options.get("max_completion_tokens", options.get("max_tokens", 128)))
+
+    @staticmethod
     def classify_tier(prompt: str, requested_model: str = "auto") -> str:
         """Routes short caption/rewrite prompts to fast tier; long multi-shot planning to pro tier."""
         if requested_model in {"fast", "pro"}:
@@ -176,10 +306,14 @@ class AIInferenceGateway:
         model: str = "auto",
         use_cache: bool = True,
         estimated_tokens: int | None = None,
+        request_options: dict | None = None,
     ) -> GatewayResponse:
         self.total_requests += 1
-        est_tok = estimated_tokens or max(32, len(prompt) + 64)
+        est_tok = estimated_tokens or self.estimate_tokens(prompt, request_options)
         tier = self.classify_tier(prompt, model)
+        namespace = json.dumps([tenant_id, tier, model], ensure_ascii=False)
+        if request_options:
+            namespace += hashlib.sha256(json.dumps(request_options, sort_keys=True, ensure_ascii=False).encode()).hexdigest()
 
         # 1) Dual-dimension RPM + TPM admission control
         rl = self.rate_limiter.allow(f"{tenant_id}:{tier}", estimated_tokens=est_tok)
@@ -194,7 +328,7 @@ class AIInferenceGateway:
 
         # 2) Exact + Semantic Cache lookup
         if use_cache:
-            cached = self.cache.get(tier, prompt, allow_semantic=True)
+            cached = self.cache.get(namespace, prompt, allow_semantic=not request_options)
             if cached.hit and cached.response is not None:
                 self.rate_limiter.refund_tokens(f"{tenant_id}:{tier}", est_tok)
                 resp_data = dict(cached.response)
@@ -223,17 +357,17 @@ class AIInferenceGateway:
 
             t0 = time.perf_counter()
             try:
-                result = await provider.complete(prompt)
+                result = await provider.complete(prompt, request_options=request_options)
                 elapsed_ms = (time.perf_counter() - t0) * 1000.0
                 if self.enable_circuit_breaker:
                     breaker.record_success(elapsed_ms)
 
-                actual_tokens = result["usage"]["total_tokens"]
-                if actual_tokens < est_tok:
+                actual_tokens = result.get("usage", {}).get("total_tokens")
+                if isinstance(actual_tokens, int) and actual_tokens >= 0 and actual_tokens < est_tok:
                     self.rate_limiter.refund_tokens(f"{tenant_id}:{tier}", est_tok - actual_tokens)
 
                 if use_cache:
-                    self.cache.put(tier, prompt, result, tokens_per_hit=actual_tokens)
+                    self.cache.put(namespace, prompt, result, tokens_per_hit=actual_tokens or est_tok)
 
                 result["cache_hit"] = "miss"
                 return GatewayResponse(
@@ -263,11 +397,15 @@ class AIInferenceGateway:
         tenant_id: str,
         prompt: str,
         model: str = "auto",
+        request_options: dict | None = None,
     ) -> AsyncIterator[str]:
         """Yields standard `data: {...}\\n\\n` SSE frames with automatic failover before first token."""
+        self.total_requests += 1
         tier = self.classify_tier(prompt, model)
-        rl = self.rate_limiter.allow(f"{tenant_id}:{tier}", estimated_tokens=max(32, len(prompt) + 64))
+        est_tok = self.estimate_tokens(prompt, request_options)
+        rl = self.rate_limiter.allow(f"{tenant_id}:{tier}", estimated_tokens=est_tok)
         if not rl.allowed:
+            self.rate_limited_count += 1
             yield f"data: {json.dumps({'error': rl.reason, 'status': 429}, ensure_ascii=False)}\n\n"
             yield "data: [DONE]\n\n"
             return
@@ -277,16 +415,29 @@ class AIInferenceGateway:
             if self.enable_circuit_breaker and not breaker.allow_request():
                 continue
             t0 = time.perf_counter()
+            emitted = False
+            actual_tokens = None
             try:
-                async for chunk in provider.stream_complete(prompt):
+                async for chunk in provider.stream_complete(prompt, request_options=request_options):
+                    emitted = True
+                    if isinstance(chunk.get("usage"), dict):
+                        actual_tokens = chunk["usage"].get("total_tokens")
+                    if "choices" not in chunk:
+                        chunk = {**chunk, "object": "chat.completion.chunk", "choices": [{"index": 0, "delta": {"content": chunk.get("delta", "")}, "finish_reason": "stop" if chunk.get("done") else None}]}
                     yield f"data: {json.dumps(chunk, ensure_ascii=False)}\n\n"
                 if self.enable_circuit_breaker:
                     breaker.record_success((time.perf_counter() - t0) * 1000.0)
+                if isinstance(actual_tokens, int) and 0 <= actual_tokens < est_tok:
+                    self.rate_limiter.refund_tokens(f"{tenant_id}:{tier}", est_tok - actual_tokens)
                 yield "data: [DONE]\n\n"
                 return
             except Exception:
                 if self.enable_circuit_breaker:
                     breaker.record_failure()
+                if emitted:
+                    yield 'data: {"error":"upstream_stream_interrupted","status":502}\n\n'
+                    yield "data: [DONE]\n\n"
+                    return
                 self.failovers += 1
                 continue
 

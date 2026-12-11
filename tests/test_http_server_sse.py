@@ -1,8 +1,30 @@
 import json
 import urllib.error
 import urllib.request
+import pytest
 
 from aigc_gateway.server import GatewayHTTPServer
+
+
+@pytest.mark.parametrize("path,payload", [
+    ("/v1/aigc/dag", {"nodes": [{}]}),
+    ("/v1/aigc/dag", {"nodes": "bad"}),
+    ("/v1/aigc/dag", {"nodes": [{"node_id": "x", "lane": "llm", "depends_on": "bad"}]}),
+    ("/v1/aigc/jobs", {"lane": [], "payload": {"x": 1}}),
+    ("/v1/aigc/jobs", {"payload": [1]}),
+    ("/v1/aigc/jobs", {"idempotency_key": {"bad": 1}}),
+    ("/v1/chat/completions", {"prompt": "x", "stream": "false"}),
+    ("/v1/chat/completions", {"messages": ["bad"]}),
+])
+def test_invalid_request_returns_400_without_disconnect(path, payload):
+    srv = GatewayHTTPServer()
+    srv.start_background()
+    try:
+        with pytest.raises(urllib.error.HTTPError) as caught:
+            _post_json(f"http://127.0.0.1:{srv.port}{path}", payload)
+        assert caught.value.code == 400
+    finally:
+        srv.shutdown()
 
 
 def _post_json(url: str, payload: dict, headers: dict[str, str] | None = None):

@@ -18,6 +18,7 @@ def main(argv: list[str] | None = None) -> int:
     serve_p = sub.add_parser("serve", help="Start OpenAI-compatible AI Inference Gateway + Async AIGC Server")
     serve_p.add_argument("--host", default="127.0.0.1")
     serve_p.add_argument("--port", type=int, default=8088)
+    serve_p.add_argument("--live-upstream", action="store_true", help="Use OPENAI_BASE_URL, OPENAI_MODEL and OPENAI_API_KEY instead of simulation")
 
     bench_p = sub.add_parser("bench", help="Run the 4-experiment chaos & performance benchmark suite")
     bench_p.add_argument("--out", default="", help="Optional path to write JSON benchmark report")
@@ -25,10 +26,13 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
 
     if args.command == "serve":  # pragma: no cover
-        srv = GatewayHTTPServer(host=args.host, port=args.port)
+        srv = GatewayHTTPServer(host=args.host, port=args.port, live_upstream=args.live_upstream)
         print(f"AIGC-Gateway-Runtime listening on http://{srv.host}:{srv.port}")
         try:
-            srv.serve_forever()
+            import time
+            srv.start_background()
+            while True:
+                time.sleep(0.5)
         except KeyboardInterrupt:
             srv.shutdown()
         return 0
