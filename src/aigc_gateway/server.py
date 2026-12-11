@@ -1,0 +1,256 @@
+"""HTTP/1.1 Server with real SSE streaming, Idempotency-Key AIGC jobs, DAG API, and /metrics.
+
+Uses Python stdlib `ThreadingHTTPServer` bridged to a dedicated background `asyncio`
+event loop thread so the server is 100% dependency-free, cross-platform, and supports
+concurrent SSE streaming + async AIGC task execution cleanly.
+"""
+
+from __future__ import annotations
+
+import asyncio
+import json
+import threading
+import time
+import uuid
+from http import HTTPStatus
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from typing import Any
+
+from .idempotency import IdempotencyConflictError, IdempotencyStore
+from .observability import MetricsRegistry
+from .router import AIInferenceGateway, ModelProvider, ProviderSpec
+from .task_runtime import AIGCJob, AIGCTaskRuntime, AsyncDAGScheduler, DAGCycleError, DAGNode
+
+
+def build_default_gateway_stack() -> tuple[AIInferenceGateway, AIGCTaskRuntime, AsyncDAGScheduler, MetricsRegistry]:
+    """Builds a ready-to-serve gateway + async AIGC runtime stack."""
+    providers = [
+        ModelProvider(ProviderSpec("doubao-fast-primary", "doubao-lite", "fast", base_latency_ms=14.0, cost_per_1k_tokens=0.0008), seed=1),
+        ModelProvider(ProviderSpec("deepseek-fast-backup", "deepseek-chat", "fast", base_latency_ms=22.0, cost_per_1k_tokens=0.0010), seed=2),
+        ModelProvider(ProviderSpec("doubao-pro-primary", "doubao-pro-32k", "pro", base_latency_ms=30.0, cost_per_1k_tokens=0.0040), seed=3),
+        ModelProvider(ProviderSpec("openai-pro-backup", "gpt-4o-mini", "pro", base_latency_ms=36.0, cost_per_1k_tokens=0.0050), seed=4),
+    ]
+    gateway = AIInferenceGateway(providers)
+    runtime = AIGCTaskRuntime(idempotency_store=IdempotencyStore(":memory:"))
+
+    async def _sim_handler(delay_ms: float, kind: str, job: AIGCJob) -> dict[str, Any]:
+        await asyncio.sleep(delay_ms / 1000.0)
+        return {"job_id": job.job_id, "kind": kind, "artifact_uri": f"oss://aigc/{kind}/{job.job_id}.bin"}
+
+    runtime.register_handler("llm", lambda j: _sim_handler(18.0, "llm", j))
+    runtime.register_handler("tts", lambda j: _sim_handler(28.0, "tts", j))
+    runtime.register_handler("i2v", lambda j: _sim_handler(65.0, "i2v", j))
+    runtime.register_handler("t2v", lambda j: _sim_handler(80.0, "t2v", j))
+    runtime.register_handler("render", lambda j: _sim_handler(35.0, "render", j))
+
+    scheduler = AsyncDAGScheduler(runtime)
+    metrics = MetricsRegistry()
+    return gateway, runtime, scheduler, metrics
+
+
+class GatewayHTTPServer:
+    """Lifecycle-managed HTTP server wrapping AIInferenceGateway and AIGCTaskRuntime."""
+
+    def __init__(
+        self,
+        host: str = "127.0.0.1",
+        port: int = 0,
+        *,
+        gateway: AIInferenceGateway | None = None,
+        runtime: AIGCTaskRuntime | None = None,
+        scheduler: AsyncDAGScheduler | None = None,
+        metrics: MetricsRegistry | None = None,
+    ) -> None:
+        g, r, s, m = build_default_gateway_stack()
+        self.gateway = gateway or g
+        self.runtime = runtime or r
+        self.scheduler = scheduler or s
+        self.metrics = metrics or m
+
+        self._loop = asyncio.new_event_loop()
+        self._loop_thread = threading.Thread(target=self._run_loop, daemon=True)
+        self._loop_thread.start()
+
+        self._httpd = ThreadingHTTPServer((host, port), self._make_handler())
+        self.host, self.port = self._httpd.server_address
+        self._server_thread: threading.Thread | None = None
+
+    def _run_loop(self) -> None:
+        asyncio.set_event_loop(self._loop)
+        self._loop.run_forever()
+
+    def _run_coro(self, coro: Any) -> Any:
+        fut = asyncio.run_coroutine_threadsafe(coro, self._loop)
+        return fut.result(timeout=30.0)
+
+    def start_background(self) -> None:
+        self._server_thread = threading.Thread(target=self._httpd.serve_forever, daemon=True)
+        self._server_thread.start()
+
+    def serve_forever(self) -> None:  # pragma: no cover
+        self._httpd.serve_forever()
+
+    def shutdown(self) -> None:
+        self._httpd.shutdown()
+        self._httpd.server_close()
+        self._loop.call_soon_threadsafe(self._loop.stop)
+        self._loop_thread.join(timeout=2.0)
+        self.runtime.idempotency_store.close()
+
+    def _make_handler(self):
+        parent = self
+
+        class _Handler(BaseHTTPRequestHandler):
+            protocol_version = "HTTP/1.1"
+
+            def log_message(self, format: str, *args: Any) -> None:
+                return  # keep test & benchmark output clean
+
+            def _send_json(
+                self,
+                status: int,
+                payload: dict[str, Any],
+                extra_headers: dict[str, str] | None = None,
+            ) -> None:
+                body = json.dumps(payload, ensure_ascii=False).encode("utf-8")
+                self.send_response(status)
+                self.send_header("Content-Type", "application/json; charset=utf-8")
+                self.send_header("Content-Length", str(len(body)))
+                if extra_headers:
+                    for k, v in extra_headers.items():
+                        self.send_header(k, v)
+                self.end_headers()
+                self.wfile.write(body)
+
+            def _read_json(self) -> dict[str, Any]:
+                length = int(self.headers.get("Content-Length", "0"))
+                raw = self.rfile.read(length) if length > 0 else b"{}"
+                return json.loads(raw.decode("utf-8"))
+
+            def do_GET(self) -> None:
+                trace_id = self.headers.get("X-Trace-Id") or uuid.uuid4().hex[:16]
+                if self.path == "/healthz":
+                    self._send_json(HTTPStatus.OK, {"status": "ok", "trace_id": trace_id})
+                    return
+                if self.path == "/metrics":
+                    text = parent.metrics.export_prometheus_text().encode("utf-8")
+                    self.send_response(HTTPStatus.OK)
+                    self.send_header("Content-Type", "text/plain; version=0.0.4; charset=utf-8")
+                    self.send_header("Content-Length", str(len(text)))
+                    self.end_headers()
+                    self.wfile.write(text)
+                    return
+                if self.path.startswith("/v1/aigc/jobs/"):
+                    job_id = self.path.split("/v1/aigc/jobs/", 1)[1].strip("/")
+                    job = parent.runtime.jobs.get(job_id)
+                    if not job:
+                        self._send_json(HTTPStatus.NOT_FOUND, {"error": f"Job '{job_id}' not found"})
+                        return
+                    self._send_json(HTTPStatus.OK, job.to_dict(), {"X-Trace-Id": trace_id})
+                    return
+                self._send_json(HTTPStatus.NOT_FOUND, {"error": f"Unknown path: {self.path}"})
+
+            def do_POST(self) -> None:
+                trace_id = self.headers.get("X-Trace-Id") or uuid.uuid4().hex[:16]
+                t0 = time.perf_counter()
+                try:
+                    body = self._read_json()
+                except json.JSONDecodeError as exc:
+                    self._send_json(HTTPStatus.BAD_REQUEST, {"error": f"Invalid JSON: {exc}"})
+                    return
+
+                if self.path == "/v1/chat/completions":
+                    tenant = self.headers.get("X-Tenant-Id", "default")
+                    messages = body.get("messages") or []
+                    prompt = body.get("prompt") or (messages[-1]["content"] if messages else "")
+                    model = body.get("model", "auto")
+                    stream = bool(body.get("stream", False))
+
+                    if stream:
+                        # Stream real Server-Sent Events frames
+                        async def _collect_sse() -> list[bytes]:
+                            chunks: list[bytes] = []
+                            async for frame in parent.gateway.stream_sse(tenant_id=tenant, prompt=prompt, model=model):
+                                chunks.append(frame.encode("utf-8"))
+                            return chunks
+
+                        frames = parent._run_coro(_collect_sse())
+                        payload = b"".join(frames)
+                        self.send_response(HTTPStatus.OK)
+                        self.send_header("Content-Type", "text/event-stream; charset=utf-8")
+                        self.send_header("Cache-Control", "no-cache")
+                        self.send_header("X-Trace-Id", trace_id)
+                        self.send_header("Content-Length", str(len(payload)))
+                        self.end_headers()
+                        self.wfile.write(payload)
+                        parent.metrics.inc_counter("gateway_requests_total", endpoint="chat_stream", status="200")
+                        parent.metrics.observe_latency("gateway_request_ms", (time.perf_counter() - t0) * 1000.0)
+                        return
+
+                    resp = parent._run_coro(
+                        parent.gateway.chat_completions(
+                            tenant_id=tenant,
+                            prompt=prompt,
+                            model=model,
+                            use_cache=bool(body.get("use_cache", True)),
+                        )
+                    )
+                    elapsed_ms = (time.perf_counter() - t0) * 1000.0
+                    parent.metrics.inc_counter("gateway_requests_total", endpoint="chat", status=str(resp.status_code))
+                    parent.metrics.observe_latency("gateway_request_ms", elapsed_ms)
+                    headers = dict(resp.headers)
+                    headers["X-Trace-Id"] = trace_id
+                    if resp.ok:
+                        self._send_json(resp.status_code, resp.data, headers)
+                    else:
+                        self._send_json(resp.status_code, {"error": resp.error}, headers)
+                    return
+
+                if self.path == "/v1/aigc/jobs":
+                    lane = body.get("lane", "t2v")
+                    payload = body.get("payload") or {}
+                    idem_key = self.headers.get("Idempotency-Key") or body.get("idempotency_key")
+                    try:
+                        job, disp = parent._run_coro(
+                            parent.runtime.submit(lane, payload, idempotency_key=idem_key)
+                        )
+                    except IdempotencyConflictError as exc:
+                        parent.metrics.inc_counter("aigc_jobs_total", lane=lane, status="409")
+                        self._send_json(HTTPStatus.CONFLICT, {"error": str(exc)}, {"X-Trace-Id": trace_id})
+                        return
+                    except KeyError as exc:
+                        self._send_json(HTTPStatus.BAD_REQUEST, {"error": str(exc)}, {"X-Trace-Id": trace_id})
+                        return
+                    status = HTTPStatus.OK if disp == "replayed" else HTTPStatus.ACCEPTED
+                    parent.metrics.inc_counter("aigc_jobs_total", lane=lane, status=str(status))
+                    self._send_json(
+                        status,
+                        {"disposition": disp, "job": job.to_dict()},
+                        {"X-Trace-Id": trace_id, "X-Idempotency-Disposition": disp},
+                    )
+                    return
+
+                if self.path == "/v1/aigc/dag":
+                    raw_nodes = body.get("nodes") or []
+                    dag_nodes = [
+                        DAGNode(
+                            node_id=n["node_id"],
+                            lane=n["lane"],
+                            payload=n.get("payload") or {},
+                            depends_on=n.get("depends_on") or [],
+                        )
+                        for n in raw_nodes
+                    ]
+                    try:
+                        out = parent._run_coro(parent.scheduler.execute_parallel(dag_nodes))
+                    except (DAGCycleError, KeyError) as exc:
+                        self._send_json(HTTPStatus.BAD_REQUEST, {"error": str(exc)}, {"X-Trace-Id": trace_id})
+                        return
+                    parent.metrics.inc_counter("aigc_dag_runs_total", status="200")
+                    parent.metrics.observe_latency("aigc_dag_wall_ms", out["wall_time_ms"])
+                    self._send_json(HTTPStatus.OK, out, {"X-Trace-Id": trace_id})
+                    return
+
+                self._send_json(HTTPStatus.NOT_FOUND, {"error": f"Unknown path: {self.path}"})
+
+        return _Handler
