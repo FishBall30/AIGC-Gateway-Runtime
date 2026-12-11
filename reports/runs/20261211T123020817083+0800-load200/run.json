@@ -1,0 +1,1673 @@
+{
+  "connections_at_release": 200,
+  "wall_seconds": 0.707,
+  "completed_rps": 282.88,
+  "successful_rps": 240.45,
+  "status_counts": {
+    "200": 170,
+    "429": 30
+  },
+  "groups": {
+    "dag:200": {
+      "n": 40,
+      "p50_ms": 284.801,
+      "p95_ms": 559.034,
+      "p99_ms": 604.157
+    },
+    "limited:200": {
+      "n": 10,
+      "p50_ms": 46.086,
+      "p95_ms": 47.822,
+      "p99_ms": 47.822
+    },
+    "limited:429": {
+      "n": 30,
+      "p50_ms": 33.242,
+      "p95_ms": 42.891,
+      "p99_ms": 44.111
+    },
+    "uncached:200": {
+      "n": 40,
+      "p50_ms": 58.611,
+      "p95_ms": 65.592,
+      "p99_ms": 66.739
+    },
+    "warm_cache:200": {
+      "n": 80,
+      "p50_ms": 89.492,
+      "p95_ms": 109.271,
+      "p99_ms": 110.564
+    }
+  },
+  "checks": {
+    "all_200_connected_before_release": true,
+    "no_transport_or_server_errors": true,
+    "rate_limit_exercised": true,
+    "warm_cache_hits": true,
+    "all_dags_completed": true
+  },
+  "requests": [
+    {
+      "status": 200,
+      "elapsed_ms": 110.564,
+      "cache": "EXACT",
+      "dag_nodes": 0,
+      "retry_after": null,
+      "group": "warm_cache"
+    },
+    {
+      "status": 200,
+      "elapsed_ms": 110.199,
+      "cache": "EXACT",
+      "dag_nodes": 0,
+      "retry_after": null,
+      "group": "warm_cache"
+    },
+    {
+      "status": 200,
+      "elapsed_ms": 110.144,
+      "cache": "EXACT",
+      "dag_nodes": 0,
+      "retry_after": null,
+      "group": "warm_cache"
+    },
+    {
+      "status": 200,
+      "elapsed_ms": 109.346,
+      "cache": "EXACT",
+      "dag_nodes": 0,
+      "retry_after": null,
+      "group": "warm_cache"
+    },
+    {
+      "status": 200,
+      "elapsed_ms": 109.271,
+      "cache": "EXACT",
+      "dag_nodes": 0,
+      "retry_after": null,
+      "group": "warm_cache"
+    },
+    {
+      "status": 200,
+      "elapsed_ms": 108.565,
+      "cache": "EXACT",
+      "dag_nodes": 0,
+      "retry_after": null,
+      "group": "warm_cache"
+    },
+    {
+      "status": 200,
+      "elapsed_ms": 108.13,
+      "cache": "EXACT",
+      "dag_nodes": 0,
+      "retry_after": null,
+      "group": "warm_cache"
+    },
+    {
+      "status": 200,
+      "elapsed_ms": 107.514,
+      "cache": "EXACT",
+      "dag_nodes": 0,
+      "retry_after": null,
+      "group": "warm_cache"
+    },
+    {
+      "status": 200,
+      "elapsed_ms": 107.296,
+      "cache": "EXACT",
+      "dag_nodes": 0,
+      "retry_after": null,
+      "group": "warm_cache"
+    },
+    {
+      "status": 200,
+      "elapsed_ms": 107.169,
+      "cache": "EXACT",
+      "dag_nodes": 0,
+      "retry_after": null,
+      "group": "warm_cache"
+    },
+    {
+      "status": 200,
+      "elapsed_ms": 106.19,
+      "cache": "EXACT",
+      "dag_nodes": 0,
+      "retry_after": null,
+      "group": "warm_cache"
+    },
+    {
+      "status": 200,
+      "elapsed_ms": 105.363,
+      "cache": "EXACT",
+      "dag_nodes": 0,
+      "retry_after": null,
+      "group": "warm_cache"
+    },
+    {
+      "status": 200,
+      "elapsed_ms": 104.44,
+      "cache": "EXACT",
+      "dag_nodes": 0,
+      "retry_after": null,
+      "group": "warm_cache"
+    },
+    {
+      "status": 200,
+      "elapsed_ms": 104.422,
+      "cache": "EXACT",
+      "dag_nodes": 0,
+      "retry_after": null,
+      "group": "warm_cache"
+    },
+    {
+      "status": 200,
+      "elapsed_ms": 103.867,
+      "cache": "EXACT",
+      "dag_nodes": 0,
+      "retry_after": null,
+      "group": "warm_cache"
+    },
+    {
+      "status": 200,
+      "elapsed_ms": 102.928,
+      "cache": "EXACT",
+      "dag_nodes": 0,
+      "retry_after": null,
+      "group": "warm_cache"
+    },
+    {
+      "status": 200,
+      "elapsed_ms": 102.549,
+      "cache": "EXACT",
+      "dag_nodes": 0,
+      "retry_after": null,
+      "group": "warm_cache"
+    },
+    {
+      "status": 200,
+      "elapsed_ms": 102.286,
+      "cache": "EXACT",
+      "dag_nodes": 0,
+      "retry_after": null,
+      "group": "warm_cache"
+    },
+    {
+      "status": 200,
+      "elapsed_ms": 101.901,
+      "cache": "EXACT",
+      "dag_nodes": 0,
+      "retry_after": null,
+      "group": "warm_cache"
+    },
+    {
+      "status": 200,
+      "elapsed_ms": 101.503,
+      "cache": "EXACT",
+      "dag_nodes": 0,
+      "retry_after": null,
+      "group": "warm_cache"
+    },
+    {
+      "status": 200,
+      "elapsed_ms": 101.095,
+      "cache": "EXACT",
+      "dag_nodes": 0,
+      "retry_after": null,
+      "group": "warm_cache"
+    },
+    {
+      "status": 200,
+      "elapsed_ms": 99.845,
+      "cache": "EXACT",
+      "dag_nodes": 0,
+      "retry_after": null,
+      "group": "warm_cache"
+    },
+    {
+      "status": 200,
+      "elapsed_ms": 99.007,
+      "cache": "EXACT",
+      "dag_nodes": 0,
+      "retry_after": null,
+      "group": "warm_cache"
+    },
+    {
+      "status": 200,
+      "elapsed_ms": 98.492,
+      "cache": "EXACT",
+      "dag_nodes": 0,
+      "retry_after": null,
+      "group": "warm_cache"
+    },
+    {
+      "status": 200,
+      "elapsed_ms": 98.422,
+      "cache": "EXACT",
+      "dag_nodes": 0,
+      "retry_after": null,
+      "group": "warm_cache"
+    },
+    {
+      "status": 200,
+      "elapsed_ms": 98.121,
+      "cache": "EXACT",
+      "dag_nodes": 0,
+      "retry_after": null,
+      "group": "warm_cache"
+    },
+    {
+      "status": 200,
+      "elapsed_ms": 97.578,
+      "cache": "EXACT",
+      "dag_nodes": 0,
+      "retry_after": null,
+      "group": "warm_cache"
+    },
+    {
+      "status": 200,
+      "elapsed_ms": 97.03,
+      "cache": "EXACT",
+      "dag_nodes": 0,
+      "retry_after": null,
+      "group": "warm_cache"
+    },
+    {
+      "status": 200,
+      "elapsed_ms": 96.721,
+      "cache": "EXACT",
+      "dag_nodes": 0,
+      "retry_after": null,
+      "group": "warm_cache"
+    },
+    {
+      "status": 200,
+      "elapsed_ms": 96.484,
+      "cache": "EXACT",
+      "dag_nodes": 0,
+      "retry_after": null,
+      "group": "warm_cache"
+    },
+    {
+      "status": 200,
+      "elapsed_ms": 96.406,
+      "cache": "EXACT",
+      "dag_nodes": 0,
+      "retry_after": null,
+      "group": "warm_cache"
+    },
+    {
+      "status": 200,
+      "elapsed_ms": 95.883,
+      "cache": "EXACT",
+      "dag_nodes": 0,
+      "retry_after": null,
+      "group": "warm_cache"
+    },
+    {
+      "status": 200,
+      "elapsed_ms": 95.657,
+      "cache": "EXACT",
+      "dag_nodes": 0,
+      "retry_after": null,
+      "group": "warm_cache"
+    },
+    {
+      "status": 200,
+      "elapsed_ms": 95.132,
+      "cache": "EXACT",
+      "dag_nodes": 0,
+      "retry_after": null,
+      "group": "warm_cache"
+    },
+    {
+      "status": 200,
+      "elapsed_ms": 94.713,
+      "cache": "EXACT",
+      "dag_nodes": 0,
+      "retry_after": null,
+      "group": "warm_cache"
+    },
+    {
+      "status": 200,
+      "elapsed_ms": 93.96,
+      "cache": "EXACT",
+      "dag_nodes": 0,
+      "retry_after": null,
+      "group": "warm_cache"
+    },
+    {
+      "status": 200,
+      "elapsed_ms": 93.237,
+      "cache": "EXACT",
+      "dag_nodes": 0,
+      "retry_after": null,
+      "group": "warm_cache"
+    },
+    {
+      "status": 200,
+      "elapsed_ms": 92.597,
+      "cache": "EXACT",
+      "dag_nodes": 0,
+      "retry_after": null,
+      "group": "warm_cache"
+    },
+    {
+      "status": 200,
+      "elapsed_ms": 90.722,
+      "cache": "EXACT",
+      "dag_nodes": 0,
+      "retry_after": null,
+      "group": "warm_cache"
+    },
+    {
+      "status": 200,
+      "elapsed_ms": 89.991,
+      "cache": "EXACT",
+      "dag_nodes": 0,
+      "retry_after": null,
+      "group": "warm_cache"
+    },
+    {
+      "status": 200,
+      "elapsed_ms": 89.492,
+      "cache": "EXACT",
+      "dag_nodes": 0,
+      "retry_after": null,
+      "group": "warm_cache"
+    },
+    {
+      "status": 200,
+      "elapsed_ms": 89.086,
+      "cache": "EXACT",
+      "dag_nodes": 0,
+      "retry_after": null,
+      "group": "warm_cache"
+    },
+    {
+      "status": 200,
+      "elapsed_ms": 88.891,
+      "cache": "EXACT",
+      "dag_nodes": 0,
+      "retry_after": null,
+      "group": "warm_cache"
+    },
+    {
+      "status": 200,
+      "elapsed_ms": 88.537,
+      "cache": "EXACT",
+      "dag_nodes": 0,
+      "retry_after": null,
+      "group": "warm_cache"
+    },
+    {
+      "status": 200,
+      "elapsed_ms": 88.302,
+      "cache": "EXACT",
+      "dag_nodes": 0,
+      "retry_after": null,
+      "group": "warm_cache"
+    },
+    {
+      "status": 200,
+      "elapsed_ms": 88.126,
+      "cache": "EXACT",
+      "dag_nodes": 0,
+      "retry_after": null,
+      "group": "warm_cache"
+    },
+    {
+      "status": 200,
+      "elapsed_ms": 87.437,
+      "cache": "EXACT",
+      "dag_nodes": 0,
+      "retry_after": null,
+      "group": "warm_cache"
+    },
+    {
+      "status": 200,
+      "elapsed_ms": 87.27,
+      "cache": "EXACT",
+      "dag_nodes": 0,
+      "retry_after": null,
+      "group": "warm_cache"
+    },
+    {
+      "status": 200,
+      "elapsed_ms": 87.049,
+      "cache": "EXACT",
+      "dag_nodes": 0,
+      "retry_after": null,
+      "group": "warm_cache"
+    },
+    {
+      "status": 200,
+      "elapsed_ms": 86.646,
+      "cache": "EXACT",
+      "dag_nodes": 0,
+      "retry_after": null,
+      "group": "warm_cache"
+    },
+    {
+      "status": 200,
+      "elapsed_ms": 85.246,
+      "cache": "EXACT",
+      "dag_nodes": 0,
+      "retry_after": null,
+      "group": "warm_cache"
+    },
+    {
+      "status": 200,
+      "elapsed_ms": 84.12,
+      "cache": "EXACT",
+      "dag_nodes": 0,
+      "retry_after": null,
+      "group": "warm_cache"
+    },
+    {
+      "status": 200,
+      "elapsed_ms": 83.27,
+      "cache": "EXACT",
+      "dag_nodes": 0,
+      "retry_after": null,
+      "group": "warm_cache"
+    },
+    {
+      "status": 200,
+      "elapsed_ms": 82.233,
+      "cache": "EXACT",
+      "dag_nodes": 0,
+      "retry_after": null,
+      "group": "warm_cache"
+    },
+    {
+      "status": 200,
+      "elapsed_ms": 81.961,
+      "cache": "EXACT",
+      "dag_nodes": 0,
+      "retry_after": null,
+      "group": "warm_cache"
+    },
+    {
+      "status": 200,
+      "elapsed_ms": 81.35,
+      "cache": "EXACT",
+      "dag_nodes": 0,
+      "retry_after": null,
+      "group": "warm_cache"
+    },
+    {
+      "status": 200,
+      "elapsed_ms": 80.728,
+      "cache": "EXACT",
+      "dag_nodes": 0,
+      "retry_after": null,
+      "group": "warm_cache"
+    },
+    {
+      "status": 200,
+      "elapsed_ms": 80.391,
+      "cache": "EXACT",
+      "dag_nodes": 0,
+      "retry_after": null,
+      "group": "warm_cache"
+    },
+    {
+      "status": 200,
+      "elapsed_ms": 80.26,
+      "cache": "EXACT",
+      "dag_nodes": 0,
+      "retry_after": null,
+      "group": "warm_cache"
+    },
+    {
+      "status": 200,
+      "elapsed_ms": 79.878,
+      "cache": "EXACT",
+      "dag_nodes": 0,
+      "retry_after": null,
+      "group": "warm_cache"
+    },
+    {
+      "status": 200,
+      "elapsed_ms": 79.36,
+      "cache": "EXACT",
+      "dag_nodes": 0,
+      "retry_after": null,
+      "group": "warm_cache"
+    },
+    {
+      "status": 200,
+      "elapsed_ms": 78.29,
+      "cache": "EXACT",
+      "dag_nodes": 0,
+      "retry_after": null,
+      "group": "warm_cache"
+    },
+    {
+      "status": 200,
+      "elapsed_ms": 77.788,
+      "cache": "EXACT",
+      "dag_nodes": 0,
+      "retry_after": null,
+      "group": "warm_cache"
+    },
+    {
+      "status": 200,
+      "elapsed_ms": 77.27,
+      "cache": "EXACT",
+      "dag_nodes": 0,
+      "retry_after": null,
+      "group": "warm_cache"
+    },
+    {
+      "status": 200,
+      "elapsed_ms": 76.663,
+      "cache": "EXACT",
+      "dag_nodes": 0,
+      "retry_after": null,
+      "group": "warm_cache"
+    },
+    {
+      "status": 200,
+      "elapsed_ms": 76.41,
+      "cache": "EXACT",
+      "dag_nodes": 0,
+      "retry_after": null,
+      "group": "warm_cache"
+    },
+    {
+      "status": 200,
+      "elapsed_ms": 75.695,
+      "cache": "EXACT",
+      "dag_nodes": 0,
+      "retry_after": null,
+      "group": "warm_cache"
+    },
+    {
+      "status": 200,
+      "elapsed_ms": 75.151,
+      "cache": "EXACT",
+      "dag_nodes": 0,
+      "retry_after": null,
+      "group": "warm_cache"
+    },
+    {
+      "status": 200,
+      "elapsed_ms": 75.017,
+      "cache": "EXACT",
+      "dag_nodes": 0,
+      "retry_after": null,
+      "group": "warm_cache"
+    },
+    {
+      "status": 200,
+      "elapsed_ms": 74.747,
+      "cache": "EXACT",
+      "dag_nodes": 0,
+      "retry_after": null,
+      "group": "warm_cache"
+    },
+    {
+      "status": 200,
+      "elapsed_ms": 74.363,
+      "cache": "EXACT",
+      "dag_nodes": 0,
+      "retry_after": null,
+      "group": "warm_cache"
+    },
+    {
+      "status": 200,
+      "elapsed_ms": 73.569,
+      "cache": "EXACT",
+      "dag_nodes": 0,
+      "retry_after": null,
+      "group": "warm_cache"
+    },
+    {
+      "status": 200,
+      "elapsed_ms": 73.207,
+      "cache": "EXACT",
+      "dag_nodes": 0,
+      "retry_after": null,
+      "group": "warm_cache"
+    },
+    {
+      "status": 200,
+      "elapsed_ms": 72.589,
+      "cache": "EXACT",
+      "dag_nodes": 0,
+      "retry_after": null,
+      "group": "warm_cache"
+    },
+    {
+      "status": 200,
+      "elapsed_ms": 72.228,
+      "cache": "EXACT",
+      "dag_nodes": 0,
+      "retry_after": null,
+      "group": "warm_cache"
+    },
+    {
+      "status": 200,
+      "elapsed_ms": 70.897,
+      "cache": "EXACT",
+      "dag_nodes": 0,
+      "retry_after": null,
+      "group": "warm_cache"
+    },
+    {
+      "status": 200,
+      "elapsed_ms": 70.26,
+      "cache": "EXACT",
+      "dag_nodes": 0,
+      "retry_after": null,
+      "group": "warm_cache"
+    },
+    {
+      "status": 200,
+      "elapsed_ms": 69.06,
+      "cache": "EXACT",
+      "dag_nodes": 0,
+      "retry_after": null,
+      "group": "warm_cache"
+    },
+    {
+      "status": 200,
+      "elapsed_ms": 67.869,
+      "cache": "EXACT",
+      "dag_nodes": 0,
+      "retry_after": null,
+      "group": "warm_cache"
+    },
+    {
+      "status": 200,
+      "elapsed_ms": 67.447,
+      "cache": "EXACT",
+      "dag_nodes": 0,
+      "retry_after": null,
+      "group": "warm_cache"
+    },
+    {
+      "status": 200,
+      "elapsed_ms": 66.739,
+      "cache": "MISS",
+      "dag_nodes": 0,
+      "retry_after": null,
+      "group": "uncached"
+    },
+    {
+      "status": 200,
+      "elapsed_ms": 66.116,
+      "cache": "MISS",
+      "dag_nodes": 0,
+      "retry_after": null,
+      "group": "uncached"
+    },
+    {
+      "status": 200,
+      "elapsed_ms": 65.592,
+      "cache": "MISS",
+      "dag_nodes": 0,
+      "retry_after": null,
+      "group": "uncached"
+    },
+    {
+      "status": 200,
+      "elapsed_ms": 65.335,
+      "cache": "MISS",
+      "dag_nodes": 0,
+      "retry_after": null,
+      "group": "uncached"
+    },
+    {
+      "status": 200,
+      "elapsed_ms": 64.917,
+      "cache": "MISS",
+      "dag_nodes": 0,
+      "retry_after": null,
+      "group": "uncached"
+    },
+    {
+      "status": 200,
+      "elapsed_ms": 64.484,
+      "cache": "MISS",
+      "dag_nodes": 0,
+      "retry_after": null,
+      "group": "uncached"
+    },
+    {
+      "status": 200,
+      "elapsed_ms": 64.048,
+      "cache": "MISS",
+      "dag_nodes": 0,
+      "retry_after": null,
+      "group": "uncached"
+    },
+    {
+      "status": 200,
+      "elapsed_ms": 63.609,
+      "cache": "MISS",
+      "dag_nodes": 0,
+      "retry_after": null,
+      "group": "uncached"
+    },
+    {
+      "status": 200,
+      "elapsed_ms": 63.415,
+      "cache": "MISS",
+      "dag_nodes": 0,
+      "retry_after": null,
+      "group": "uncached"
+    },
+    {
+      "status": 200,
+      "elapsed_ms": 62.901,
+      "cache": "MISS",
+      "dag_nodes": 0,
+      "retry_after": null,
+      "group": "uncached"
+    },
+    {
+      "status": 200,
+      "elapsed_ms": 62.655,
+      "cache": "MISS",
+      "dag_nodes": 0,
+      "retry_after": null,
+      "group": "uncached"
+    },
+    {
+      "status": 200,
+      "elapsed_ms": 61.365,
+      "cache": "MISS",
+      "dag_nodes": 0,
+      "retry_after": null,
+      "group": "uncached"
+    },
+    {
+      "status": 200,
+      "elapsed_ms": 60.814,
+      "cache": "MISS",
+      "dag_nodes": 0,
+      "retry_after": null,
+      "group": "uncached"
+    },
+    {
+      "status": 200,
+      "elapsed_ms": 60.741,
+      "cache": "MISS",
+      "dag_nodes": 0,
+      "retry_after": null,
+      "group": "uncached"
+    },
+    {
+      "status": 200,
+      "elapsed_ms": 60.713,
+      "cache": "MISS",
+      "dag_nodes": 0,
+      "retry_after": null,
+      "group": "uncached"
+    },
+    {
+      "status": 200,
+      "elapsed_ms": 60.185,
+      "cache": "MISS",
+      "dag_nodes": 0,
+      "retry_after": null,
+      "group": "uncached"
+    },
+    {
+      "status": 200,
+      "elapsed_ms": 59.689,
+      "cache": "MISS",
+      "dag_nodes": 0,
+      "retry_after": null,
+      "group": "uncached"
+    },
+    {
+      "status": 200,
+      "elapsed_ms": 59.755,
+      "cache": "MISS",
+      "dag_nodes": 0,
+      "retry_after": null,
+      "group": "uncached"
+    },
+    {
+      "status": 200,
+      "elapsed_ms": 59.232,
+      "cache": "MISS",
+      "dag_nodes": 0,
+      "retry_after": null,
+      "group": "uncached"
+    },
+    {
+      "status": 200,
+      "elapsed_ms": 58.554,
+      "cache": "MISS",
+      "dag_nodes": 0,
+      "retry_after": null,
+      "group": "uncached"
+    },
+    {
+      "status": 200,
+      "elapsed_ms": 58.611,
+      "cache": "MISS",
+      "dag_nodes": 0,
+      "retry_after": null,
+      "group": "uncached"
+    },
+    {
+      "status": 200,
+      "elapsed_ms": 59.387,
+      "cache": "MISS",
+      "dag_nodes": 0,
+      "retry_after": null,
+      "group": "uncached"
+    },
+    {
+      "status": 200,
+      "elapsed_ms": 57.759,
+      "cache": "MISS",
+      "dag_nodes": 0,
+      "retry_after": null,
+      "group": "uncached"
+    },
+    {
+      "status": 200,
+      "elapsed_ms": 57.387,
+      "cache": "MISS",
+      "dag_nodes": 0,
+      "retry_after": null,
+      "group": "uncached"
+    },
+    {
+      "status": 200,
+      "elapsed_ms": 54.674,
+      "cache": "MISS",
+      "dag_nodes": 0,
+      "retry_after": null,
+      "group": "uncached"
+    },
+    {
+      "status": 200,
+      "elapsed_ms": 52.758,
+      "cache": "MISS",
+      "dag_nodes": 0,
+      "retry_after": null,
+      "group": "uncached"
+    },
+    {
+      "status": 200,
+      "elapsed_ms": 52.654,
+      "cache": "MISS",
+      "dag_nodes": 0,
+      "retry_after": null,
+      "group": "uncached"
+    },
+    {
+      "status": 200,
+      "elapsed_ms": 52.385,
+      "cache": "MISS",
+      "dag_nodes": 0,
+      "retry_after": null,
+      "group": "uncached"
+    },
+    {
+      "status": 200,
+      "elapsed_ms": 51.765,
+      "cache": "MISS",
+      "dag_nodes": 0,
+      "retry_after": null,
+      "group": "uncached"
+    },
+    {
+      "status": 200,
+      "elapsed_ms": 51.247,
+      "cache": "MISS",
+      "dag_nodes": 0,
+      "retry_after": null,
+      "group": "uncached"
+    },
+    {
+      "status": 200,
+      "elapsed_ms": 50.652,
+      "cache": "MISS",
+      "dag_nodes": 0,
+      "retry_after": null,
+      "group": "uncached"
+    },
+    {
+      "status": 200,
+      "elapsed_ms": 50.626,
+      "cache": "MISS",
+      "dag_nodes": 0,
+      "retry_after": null,
+      "group": "uncached"
+    },
+    {
+      "status": 200,
+      "elapsed_ms": 50.374,
+      "cache": "MISS",
+      "dag_nodes": 0,
+      "retry_after": null,
+      "group": "uncached"
+    },
+    {
+      "status": 200,
+      "elapsed_ms": 50.884,
+      "cache": "MISS",
+      "dag_nodes": 0,
+      "retry_after": null,
+      "group": "uncached"
+    },
+    {
+      "status": 200,
+      "elapsed_ms": 50.48,
+      "cache": "MISS",
+      "dag_nodes": 0,
+      "retry_after": null,
+      "group": "uncached"
+    },
+    {
+      "status": 200,
+      "elapsed_ms": 48.72,
+      "cache": "MISS",
+      "dag_nodes": 0,
+      "retry_after": null,
+      "group": "uncached"
+    },
+    {
+      "status": 200,
+      "elapsed_ms": 48.642,
+      "cache": "MISS",
+      "dag_nodes": 0,
+      "retry_after": null,
+      "group": "uncached"
+    },
+    {
+      "status": 200,
+      "elapsed_ms": 48.114,
+      "cache": "MISS",
+      "dag_nodes": 0,
+      "retry_after": null,
+      "group": "uncached"
+    },
+    {
+      "status": 200,
+      "elapsed_ms": 47.655,
+      "cache": "MISS",
+      "dag_nodes": 0,
+      "retry_after": null,
+      "group": "uncached"
+    },
+    {
+      "status": 200,
+      "elapsed_ms": 47.235,
+      "cache": "MISS",
+      "dag_nodes": 0,
+      "retry_after": null,
+      "group": "uncached"
+    },
+    {
+      "status": 200,
+      "elapsed_ms": 47.822,
+      "cache": "MISS",
+      "dag_nodes": 0,
+      "retry_after": null,
+      "group": "limited"
+    },
+    {
+      "status": 200,
+      "elapsed_ms": 46.513,
+      "cache": "MISS",
+      "dag_nodes": 0,
+      "retry_after": null,
+      "group": "limited"
+    },
+    {
+      "status": 200,
+      "elapsed_ms": 46.423,
+      "cache": "MISS",
+      "dag_nodes": 0,
+      "retry_after": null,
+      "group": "limited"
+    },
+    {
+      "status": 200,
+      "elapsed_ms": 46.148,
+      "cache": "MISS",
+      "dag_nodes": 0,
+      "retry_after": null,
+      "group": "limited"
+    },
+    {
+      "status": 200,
+      "elapsed_ms": 46.556,
+      "cache": "MISS",
+      "dag_nodes": 0,
+      "retry_after": null,
+      "group": "limited"
+    },
+    {
+      "status": 200,
+      "elapsed_ms": 46.086,
+      "cache": "MISS",
+      "dag_nodes": 0,
+      "retry_after": null,
+      "group": "limited"
+    },
+    {
+      "status": 200,
+      "elapsed_ms": 45.441,
+      "cache": "MISS",
+      "dag_nodes": 0,
+      "retry_after": null,
+      "group": "limited"
+    },
+    {
+      "status": 200,
+      "elapsed_ms": 44.491,
+      "cache": "MISS",
+      "dag_nodes": 0,
+      "retry_after": null,
+      "group": "limited"
+    },
+    {
+      "status": 200,
+      "elapsed_ms": 44.004,
+      "cache": "MISS",
+      "dag_nodes": 0,
+      "retry_after": null,
+      "group": "limited"
+    },
+    {
+      "status": 200,
+      "elapsed_ms": 43.777,
+      "cache": "MISS",
+      "dag_nodes": 0,
+      "retry_after": null,
+      "group": "limited"
+    },
+    {
+      "status": 429,
+      "elapsed_ms": 44.111,
+      "cache": null,
+      "dag_nodes": 0,
+      "retry_after": "0.444",
+      "group": "limited"
+    },
+    {
+      "status": 429,
+      "elapsed_ms": 42.891,
+      "cache": null,
+      "dag_nodes": 0,
+      "retry_after": "0.429",
+      "group": "limited"
+    },
+    {
+      "status": 429,
+      "elapsed_ms": 42.69,
+      "cache": null,
+      "dag_nodes": 0,
+      "retry_after": "0.429",
+      "group": "limited"
+    },
+    {
+      "status": 429,
+      "elapsed_ms": 41.538,
+      "cache": null,
+      "dag_nodes": 0,
+      "retry_after": "0.429",
+      "group": "limited"
+    },
+    {
+      "status": 429,
+      "elapsed_ms": 42.133,
+      "cache": null,
+      "dag_nodes": 0,
+      "retry_after": "0.429",
+      "group": "limited"
+    },
+    {
+      "status": 429,
+      "elapsed_ms": 40.959,
+      "cache": null,
+      "dag_nodes": 0,
+      "retry_after": "0.429",
+      "group": "limited"
+    },
+    {
+      "status": 429,
+      "elapsed_ms": 38.853,
+      "cache": null,
+      "dag_nodes": 0,
+      "retry_after": "0.429",
+      "group": "limited"
+    },
+    {
+      "status": 429,
+      "elapsed_ms": 37.118,
+      "cache": null,
+      "dag_nodes": 0,
+      "retry_after": "0.429",
+      "group": "limited"
+    },
+    {
+      "status": 429,
+      "elapsed_ms": 36.552,
+      "cache": null,
+      "dag_nodes": 0,
+      "retry_after": "0.429",
+      "group": "limited"
+    },
+    {
+      "status": 429,
+      "elapsed_ms": 36.148,
+      "cache": null,
+      "dag_nodes": 0,
+      "retry_after": "0.429",
+      "group": "limited"
+    },
+    {
+      "status": 429,
+      "elapsed_ms": 35.63,
+      "cache": null,
+      "dag_nodes": 0,
+      "retry_after": "0.429",
+      "group": "limited"
+    },
+    {
+      "status": 429,
+      "elapsed_ms": 35.263,
+      "cache": null,
+      "dag_nodes": 0,
+      "retry_after": "0.429",
+      "group": "limited"
+    },
+    {
+      "status": 429,
+      "elapsed_ms": 34.373,
+      "cache": null,
+      "dag_nodes": 0,
+      "retry_after": "0.429",
+      "group": "limited"
+    },
+    {
+      "status": 429,
+      "elapsed_ms": 33.865,
+      "cache": null,
+      "dag_nodes": 0,
+      "retry_after": "0.429",
+      "group": "limited"
+    },
+    {
+      "status": 429,
+      "elapsed_ms": 33.559,
+      "cache": null,
+      "dag_nodes": 0,
+      "retry_after": "0.429",
+      "group": "limited"
+    },
+    {
+      "status": 429,
+      "elapsed_ms": 33.242,
+      "cache": null,
+      "dag_nodes": 0,
+      "retry_after": "0.429",
+      "group": "limited"
+    },
+    {
+      "status": 429,
+      "elapsed_ms": 32.991,
+      "cache": null,
+      "dag_nodes": 0,
+      "retry_after": "0.429",
+      "group": "limited"
+    },
+    {
+      "status": 429,
+      "elapsed_ms": 32.445,
+      "cache": null,
+      "dag_nodes": 0,
+      "retry_after": "0.429",
+      "group": "limited"
+    },
+    {
+      "status": 429,
+      "elapsed_ms": 31.955,
+      "cache": null,
+      "dag_nodes": 0,
+      "retry_after": "0.429",
+      "group": "limited"
+    },
+    {
+      "status": 429,
+      "elapsed_ms": 31.597,
+      "cache": null,
+      "dag_nodes": 0,
+      "retry_after": "0.429",
+      "group": "limited"
+    },
+    {
+      "status": 429,
+      "elapsed_ms": 30.686,
+      "cache": null,
+      "dag_nodes": 0,
+      "retry_after": "0.429",
+      "group": "limited"
+    },
+    {
+      "status": 429,
+      "elapsed_ms": 29.996,
+      "cache": null,
+      "dag_nodes": 0,
+      "retry_after": "0.429",
+      "group": "limited"
+    },
+    {
+      "status": 429,
+      "elapsed_ms": 29.939,
+      "cache": null,
+      "dag_nodes": 0,
+      "retry_after": "0.429",
+      "group": "limited"
+    },
+    {
+      "status": 429,
+      "elapsed_ms": 29.428,
+      "cache": null,
+      "dag_nodes": 0,
+      "retry_after": "0.429",
+      "group": "limited"
+    },
+    {
+      "status": 429,
+      "elapsed_ms": 29.211,
+      "cache": null,
+      "dag_nodes": 0,
+      "retry_after": "0.429",
+      "group": "limited"
+    },
+    {
+      "status": 429,
+      "elapsed_ms": 29.078,
+      "cache": null,
+      "dag_nodes": 0,
+      "retry_after": "0.429",
+      "group": "limited"
+    },
+    {
+      "status": 429,
+      "elapsed_ms": 28.807,
+      "cache": null,
+      "dag_nodes": 0,
+      "retry_after": "0.429",
+      "group": "limited"
+    },
+    {
+      "status": 429,
+      "elapsed_ms": 27.371,
+      "cache": null,
+      "dag_nodes": 0,
+      "retry_after": "0.413",
+      "group": "limited"
+    },
+    {
+      "status": 429,
+      "elapsed_ms": 26.764,
+      "cache": null,
+      "dag_nodes": 0,
+      "retry_after": "0.413",
+      "group": "limited"
+    },
+    {
+      "status": 429,
+      "elapsed_ms": 26.396,
+      "cache": null,
+      "dag_nodes": 0,
+      "retry_after": "0.413",
+      "group": "limited"
+    },
+    {
+      "status": 200,
+      "elapsed_ms": 75.747,
+      "cache": null,
+      "dag_nodes": 3,
+      "retry_after": null,
+      "group": "dag"
+    },
+    {
+      "status": 200,
+      "elapsed_ms": 75.019,
+      "cache": null,
+      "dag_nodes": 3,
+      "retry_after": null,
+      "group": "dag"
+    },
+    {
+      "status": 200,
+      "elapsed_ms": 105.999,
+      "cache": null,
+      "dag_nodes": 3,
+      "retry_after": null,
+      "group": "dag"
+    },
+    {
+      "status": 200,
+      "elapsed_ms": 74.333,
+      "cache": null,
+      "dag_nodes": 3,
+      "retry_after": null,
+      "group": "dag"
+    },
+    {
+      "status": 200,
+      "elapsed_ms": 104.968,
+      "cache": null,
+      "dag_nodes": 3,
+      "retry_after": null,
+      "group": "dag"
+    },
+    {
+      "status": 200,
+      "elapsed_ms": 166.4,
+      "cache": null,
+      "dag_nodes": 3,
+      "retry_after": null,
+      "group": "dag"
+    },
+    {
+      "status": 200,
+      "elapsed_ms": 104.112,
+      "cache": null,
+      "dag_nodes": 3,
+      "retry_after": null,
+      "group": "dag"
+    },
+    {
+      "status": 200,
+      "elapsed_ms": 166.012,
+      "cache": null,
+      "dag_nodes": 3,
+      "retry_after": null,
+      "group": "dag"
+    },
+    {
+      "status": 200,
+      "elapsed_ms": 133.942,
+      "cache": null,
+      "dag_nodes": 3,
+      "retry_after": null,
+      "group": "dag"
+    },
+    {
+      "status": 200,
+      "elapsed_ms": 133.69,
+      "cache": null,
+      "dag_nodes": 3,
+      "retry_after": null,
+      "group": "dag"
+    },
+    {
+      "status": 200,
+      "elapsed_ms": 163.961,
+      "cache": null,
+      "dag_nodes": 3,
+      "retry_after": null,
+      "group": "dag"
+    },
+    {
+      "status": 200,
+      "elapsed_ms": 132.301,
+      "cache": null,
+      "dag_nodes": 3,
+      "retry_after": null,
+      "group": "dag"
+    },
+    {
+      "status": 200,
+      "elapsed_ms": 240.266,
+      "cache": null,
+      "dag_nodes": 3,
+      "retry_after": null,
+      "group": "dag"
+    },
+    {
+      "status": 200,
+      "elapsed_ms": 239.876,
+      "cache": null,
+      "dag_nodes": 3,
+      "retry_after": null,
+      "group": "dag"
+    },
+    {
+      "status": 200,
+      "elapsed_ms": 239.596,
+      "cache": null,
+      "dag_nodes": 3,
+      "retry_after": null,
+      "group": "dag"
+    },
+    {
+      "status": 200,
+      "elapsed_ms": 192.694,
+      "cache": null,
+      "dag_nodes": 3,
+      "retry_after": null,
+      "group": "dag"
+    },
+    {
+      "status": 200,
+      "elapsed_ms": 192.305,
+      "cache": null,
+      "dag_nodes": 3,
+      "retry_after": null,
+      "group": "dag"
+    },
+    {
+      "status": 200,
+      "elapsed_ms": 191.94,
+      "cache": null,
+      "dag_nodes": 3,
+      "retry_after": null,
+      "group": "dag"
+    },
+    {
+      "status": 200,
+      "elapsed_ms": 331.786,
+      "cache": null,
+      "dag_nodes": 3,
+      "retry_after": null,
+      "group": "dag"
+    },
+    {
+      "status": 200,
+      "elapsed_ms": 284.835,
+      "cache": null,
+      "dag_nodes": 3,
+      "retry_after": null,
+      "group": "dag"
+    },
+    {
+      "status": 200,
+      "elapsed_ms": 284.801,
+      "cache": null,
+      "dag_nodes": 3,
+      "retry_after": null,
+      "group": "dag"
+    },
+    {
+      "status": 200,
+      "elapsed_ms": 330.769,
+      "cache": null,
+      "dag_nodes": 3,
+      "retry_after": null,
+      "group": "dag"
+    },
+    {
+      "status": 200,
+      "elapsed_ms": 283.488,
+      "cache": null,
+      "dag_nodes": 3,
+      "retry_after": null,
+      "group": "dag"
+    },
+    {
+      "status": 200,
+      "elapsed_ms": 330.455,
+      "cache": null,
+      "dag_nodes": 3,
+      "retry_after": null,
+      "group": "dag"
+    },
+    {
+      "status": 200,
+      "elapsed_ms": 424.153,
+      "cache": null,
+      "dag_nodes": 3,
+      "retry_after": null,
+      "group": "dag"
+    },
+    {
+      "status": 200,
+      "elapsed_ms": 423.966,
+      "cache": null,
+      "dag_nodes": 3,
+      "retry_after": null,
+      "group": "dag"
+    },
+    {
+      "status": 200,
+      "elapsed_ms": 423.632,
+      "cache": null,
+      "dag_nodes": 3,
+      "retry_after": null,
+      "group": "dag"
+    },
+    {
+      "status": 200,
+      "elapsed_ms": 375.831,
+      "cache": null,
+      "dag_nodes": 3,
+      "retry_after": null,
+      "group": "dag"
+    },
+    {
+      "status": 200,
+      "elapsed_ms": 375.813,
+      "cache": null,
+      "dag_nodes": 3,
+      "retry_after": null,
+      "group": "dag"
+    },
+    {
+      "status": 200,
+      "elapsed_ms": 375.491,
+      "cache": null,
+      "dag_nodes": 3,
+      "retry_after": null,
+      "group": "dag"
+    },
+    {
+      "status": 200,
+      "elapsed_ms": 468.869,
+      "cache": null,
+      "dag_nodes": 3,
+      "retry_after": null,
+      "group": "dag"
+    },
+    {
+      "status": 200,
+      "elapsed_ms": 514.003,
+      "cache": null,
+      "dag_nodes": 3,
+      "retry_after": null,
+      "group": "dag"
+    },
+    {
+      "status": 200,
+      "elapsed_ms": 514.038,
+      "cache": null,
+      "dag_nodes": 3,
+      "retry_after": null,
+      "group": "dag"
+    },
+    {
+      "status": 200,
+      "elapsed_ms": 467.464,
+      "cache": null,
+      "dag_nodes": 3,
+      "retry_after": null,
+      "group": "dag"
+    },
+    {
+      "status": 200,
+      "elapsed_ms": 514.318,
+      "cache": null,
+      "dag_nodes": 3,
+      "retry_after": null,
+      "group": "dag"
+    },
+    {
+      "status": 200,
+      "elapsed_ms": 466.891,
+      "cache": null,
+      "dag_nodes": 3,
+      "retry_after": null,
+      "group": "dag"
+    },
+    {
+      "status": 200,
+      "elapsed_ms": 559.403,
+      "cache": null,
+      "dag_nodes": 3,
+      "retry_after": null,
+      "group": "dag"
+    },
+    {
+      "status": 200,
+      "elapsed_ms": 559.034,
+      "cache": null,
+      "dag_nodes": 3,
+      "retry_after": null,
+      "group": "dag"
+    },
+    {
+      "status": 200,
+      "elapsed_ms": 558.746,
+      "cache": null,
+      "dag_nodes": 3,
+      "retry_after": null,
+      "group": "dag"
+    },
+    {
+      "status": 200,
+      "elapsed_ms": 604.157,
+      "cache": null,
+      "dag_nodes": 3,
+      "retry_after": null,
+      "group": "dag"
+    }
+  ],
+  "timestamp_cst": "2026-12-11T12:30:20.817083+08:00",
+  "git_sha": "f67eaf7a4020d2a2df24ff4cbd315086ef9b836c",
+  "git_clean_at_start": true,
+  "dirty_paths": [],
+  "python": "3.12.10",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "external_llm_tested": false,
+  "backend": "simulated sleep handlers; real local HTTP sockets",
+  "percentile_method": "nearest-rank; latency starts after barrier release; one 200-client wave",
+  "source_sha256": {
+    "src\\aigc_gateway\\__init__.py": "768f98f82136ee3fa2a0da502645e40ccf4048b74e5a9317ec4ddeee7c791a7c",
+    "src\\aigc_gateway\\benchmark.py": "47c2e79817478aa79842e18b55fe69e8251e9b34e729a94ff59c4c696ebaecae",
+    "src\\aigc_gateway\\circuit_breaker.py": "4fb5efa50e7803996ad3a60030099f7bd9a3bc8b69c29de1dcd9356a1b486d84",
+    "src\\aigc_gateway\\cli.py": "07ff8b52ec16d93a850115f3f9b0843d204529d9c6fba7cfd7e1360464e3dc82",
+    "src\\aigc_gateway\\idempotency.py": "3d53068bbf3d36a834ec33795123f41ec9f4468dbf8d8d5df9ce4b1efad872e6",
+    "src\\aigc_gateway\\observability.py": "fc6f1e4bd335e4a5a754ee30ce2403c4517bbbb550f32cc013370a30727e4a60",
+    "src\\aigc_gateway\\rate_limiter.py": "1c7e6d7058d0ea56725760c29bd90611467fa402578c7e79741ab2cabff492f9",
+    "src\\aigc_gateway\\router.py": "e719fa62213d4011137c990026cf8217f3352e7bc0b1efc0b509fb9a142f63ad",
+    "src\\aigc_gateway\\semantic_cache.py": "e55ab2d34706a3a958cc784d7e60a914628c7a01e9f249cd7f9ff27d0d5a515d",
+    "src\\aigc_gateway\\server.py": "4550d655111f1af9847103d7c601ea802706e17753615f7e723602c65d83a3ce",
+    "src\\aigc_gateway\\task_runtime.py": "e8a2df019e0ed8f02ca087944f2c517de1445734bcb4b9435cb3c0e4fdb5d981"
+  }
+}
