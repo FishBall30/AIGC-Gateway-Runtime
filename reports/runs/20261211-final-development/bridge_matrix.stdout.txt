@@ -1,0 +1,1 @@
+{"status": "passed", "report": "D:\\learning\\interview_prep\\final_evidence_staging\\development\\gateway-final-20261211-1608\\bridge_matrix", "bridge_cases": 4}

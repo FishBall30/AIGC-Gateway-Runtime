@@ -1,0 +1,21 @@
+{
+  "backend": "fake",
+  "real_redis_tested": false,
+  "script_sha256": "bf5bf3274ff30808488cea265bbeae89c7b98300b25badc686b60e302dc6c744",
+  "checks": {
+    "dual_deduction": true,
+    "fractional_ttl_rejected_without_write": true,
+    "oversized_nonretryable_without_write": true
+  },
+  "environment": {
+    "fakeredis": "2.41.0",
+    "lupa": "2.8",
+    "lua_version": [
+      5,
+      5
+    ],
+    "redis_client": "8.2.0",
+    "scope": "Redis emulator plus embedded Lua; not server deployment"
+  },
+  "status": "passed"
+}

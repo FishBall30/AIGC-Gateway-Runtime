@@ -1,0 +1,29 @@
+Traceback (most recent call last):
+  File "D:\learning\interview_prep\projects\AIGC-Gateway-Runtime\scripts\run_day2_e2e_bridge.py", line 316, in <module>
+    main()
+  File "D:\learning\interview_prep\projects\AIGC-Gateway-Runtime\scripts\run_day2_e2e_bridge.py", line 173, in main
+    return workflow(args.cutflow_root, args.endpoint, args.result, args.workspace)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\learning\interview_prep\projects\AIGC-Gateway-Runtime\scripts\run_day2_e2e_bridge.py", line 127, in workflow
+    result = orch.run("把海边日落旅行素材剪成12秒治愈Vlog，不要感叹号", seed=7, thread_id=thread_id)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\learning\interview_prep\projects\CutFlow-Agent\src\cutflow_agent\workflow.py", line 120, in run
+    result = self.graph.invoke(
+             ^^^^^^^^^^^^^^^^^^
+  File "D:\learning\interview_prep\projects\CutFlow-Agent\src\cutflow_agent\state_graph.py", line 227, in invoke
+    return self._run_loop(
+           ^^^^^^^^^^^^^^^
+  File "D:\learning\interview_prep\projects\CutFlow-Agent\src\cutflow_agent\state_graph.py", line 327, in _run_loop
+    patch = self._nodes[node](state)
+            ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\learning\interview_prep\projects\CutFlow-Agent\src\cutflow_agent\workflow.py", line 232, in _node_script_planner
+    shots = self.planner.plan_storyboard(
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\learning\interview_prep\projects\CutFlow-Agent\src\cutflow_agent\llm_client.py", line 325, in plan_storyboard
+    parsed = self._chat_json(sys_p, usr_p)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\learning\interview_prep\projects\CutFlow-Agent\src\cutflow_agent\llm_client.py", line 305, in _chat_json
+    self._failure("upstream_or_json_error")
+  File "D:\learning\interview_prep\projects\CutFlow-Agent\src\cutflow_agent\llm_client.py", line 267, in _failure
+    raise RuntimeError(f"Live planner failed ({category}); no deterministic fallback was used.") from None
+RuntimeError: Live planner failed (upstream_or_json_error); no deterministic fallback was used.

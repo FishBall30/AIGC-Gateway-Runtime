@@ -1,0 +1,1 @@
+{"status": "passed", "expected_failure": "http_error", "report": "D:\\learning\\interview_prep\\final_evidence_staging\\formal\\Gateway-20261211-final\\bridge_matrix\\http_error"}

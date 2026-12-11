@@ -1,0 +1,39 @@
+{
+  "started_at": "2026-12-11T16:02:28.756256+08:00",
+  "python": "3.12.10 (tags/v3.12.10:0cc8128, Apr  8 2025, 12:21:36) [MSC v.1943 64 bit (AMD64)]",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "gateway": {
+    "sha": "2089e76c10499da671441942b448df5af8d4124e",
+    "clean_before_run": false,
+    "status_before_run": "M docs/distributed_evolution.md\n M pyproject.toml\n M requirements-repro.txt\n M scripts/redis_dual_bucket.lua\n M scripts/run_day2_acceptance.py\n M scripts/run_day3_load_200.py\n?? docs/day3_walkthrough.md\n?? scripts/run_final_acceptance.py\n?? scripts/verify_redis_lua.py\n?? tests/test_day3_load_contracts.py\n?? tests/test_redis_lua_emulation.py"
+  },
+  "cutflow": {
+    "sha": "a01c1b26643c22f025852f31457148a5256f9175",
+    "clean_before_run": false,
+    "status_before_run": "M docs/eval_comparison.md\n M scripts/demo_hitl_cli.py\n M src/cutflow_agent/cli.py\n M src/cutflow_agent/refinement.py\n M src/cutflow_agent/workflow.py\n?? docs/day3_walkthrough.md\n?? scripts/run_day3_acceptance.py\n?? tests/test_day3_review.py"
+  },
+  "external_llm_tested": false,
+  "upstream_kind": "deterministic_local_http_fixture",
+  "fixture_mode": "invalid_json",
+  "command": "python scripts/run_day2_e2e_bridge.py --fixture-mode invalid_json --cutflow-root <CutFlow checkout>",
+  "status": "passed",
+  "expected_workflow_failure": true,
+  "workflow_exit_code": 1,
+  "pids": {
+    "fixture": 21712,
+    "gateway": 5448,
+    "workflow": 19316
+  },
+  "planner_calls": [
+    {
+      "source": "error",
+      "category": "upstream_or_json_error"
+    }
+  ],
+  "checkpoint_status": "failed",
+  "expected_error_category": "upstream_or_json_error",
+  "upstream_request_count": 1,
+  "no_fallback": true,
+  "no_video_export": true,
+  "finished_at": "2026-12-11T16:02:30.128233+08:00"
+}

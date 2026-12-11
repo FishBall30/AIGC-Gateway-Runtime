@@ -1,0 +1,82 @@
+{
+  "benchmark": "aigc_gateway_runtime_chaos_v1",
+  "experiments": [
+    {
+      "experiment": "exp1_dag_parallel_speedup",
+      "nodes": 6,
+      "serial_wall_ms": 431.58,
+      "parallel_wall_ms": 183.81,
+      "speedup_ratio": 2.35,
+      "parallel_node_timings_ms": {
+        "copywrite": 45.18,
+        "voiceover_tts": 60.9,
+        "shot3_t2v": 92.28,
+        "shot1_t2v": 92.42,
+        "shot2_t2v": 92.34,
+        "timeline_render": 46.0
+      }
+    },
+    {
+      "experiment": "exp2_chaos_circuit_breaker",
+      "without_circuit_breaker": {
+        "requests": 40,
+        "success_rate": 1.0,
+        "avg_latency_ms": 35.46,
+        "p50_latency_ms": 30.89,
+        "p95_latency_ms": 32.1,
+        "p99_latency_ms": 214.93,
+        "primary_calls": 1,
+        "primary_failures": 1,
+        "backup_calls": 40,
+        "breaker_open_trips": 0
+      },
+      "with_circuit_breaker": {
+        "requests": 40,
+        "success_rate": 1.0,
+        "avg_latency_ms": 35.41,
+        "p50_latency_ms": 30.77,
+        "p95_latency_ms": 32.11,
+        "p99_latency_ms": 217.06,
+        "primary_calls": 1,
+        "primary_failures": 1,
+        "backup_calls": 40,
+        "breaker_open_trips": 0
+      }
+    },
+    {
+      "experiment": "exp3_idempotency_storm",
+      "concurrent_requests": 50,
+      "unique_job_ids": 1,
+      "actual_gpu_executions": 1,
+      "submitted_count": 1,
+      "in_progress_merged_count": 49,
+      "post_complete_replay_disposition": "replayed",
+      "replay_job_id_matches": true,
+      "payload_conflict_409_caught": true,
+      "final_status": "SUCCEEDED"
+    },
+    {
+      "experiment": "exp4_bulkhead_and_semantic_cache",
+      "bulkhead_isolation": {
+        "t2v_concurrency_limit": 2,
+        "t2v_jobs": 8,
+        "t2v_p95_ms": 492.29,
+        "llm_concurrency_limit": 6,
+        "llm_jobs": 12,
+        "llm_p95_ms": 15.07,
+        "fast_lane_isolated": true
+      },
+      "semantic_cache": {
+        "size": 9,
+        "lookups": 20,
+        "exact_hits": 6,
+        "semantic_hits": 5,
+        "misses": 9,
+        "hit_rate": 0.55,
+        "tokens_saved": 645,
+        "miss_avg_latency_ms": 31.0,
+        "hit_avg_latency_ms": 0.032
+      }
+    }
+  ]
+}

@@ -1,0 +1,171 @@
+{
+  "started_at": "2026-12-11T16:02:00.590243+08:00",
+  "status": "passed",
+  "gateway": {
+    "sha": "2089e76c10499da671441942b448df5af8d4124e",
+    "clean_before_run": false,
+    "status_before_run": "M docs/distributed_evolution.md\n M pyproject.toml\n M requirements-repro.txt\n M scripts/redis_dual_bucket.lua\n M scripts/run_day2_acceptance.py\n M scripts/run_day3_load_200.py\n?? docs/day3_walkthrough.md\n?? scripts/run_final_acceptance.py\n?? scripts/verify_redis_lua.py\n?? tests/test_day3_load_contracts.py\n?? tests/test_redis_lua_emulation.py",
+    "source_sha256": {
+      "pyproject.toml": "dfdf996d8bb716caf502ed78c057bed7407b8bd034a8797ffaa6dbdc0613a6b0",
+      "requirements-repro.txt": "90df717ac5a2e41387883d4183b8115f06c5cb2e0b21eb04a1127f9c8f524c2c",
+      "scripts/redis_dual_bucket.lua": "bf5bf3274ff30808488cea265bbeae89c7b98300b25badc686b60e302dc6c744",
+      "scripts/run_day1_bench.py": "6ae6666e5928e333aa868dc13f42cd0dd57fe26689cbaea8ee94e9f5e3813f22",
+      "scripts/run_day2_acceptance.py": "a21c31e9a7aaeb7aa746d303301adc70f53d392422654709d901c22301477e54",
+      "scripts/run_day2_e2e_bridge.py": "1cbee7bd30064361357f804a1bd7e91efc31a468e45e03b1287e3adbf31ab416",
+      "scripts/run_day3_load_200.py": "593dc5f3519662e041db521e4a4ab4f4cd8bd8f711a215cecb00b6a0850a97b9",
+      "scripts/run_final_acceptance.py": "03846836e9dfbf3710a97e203f0db06289df42dc9d57e8123cc4c3d1750c2afd",
+      "scripts/verify_redis_lua.py": "cac94fefb1d80cb1ccb36ddfa323cabd4b5d76a7ac7b99ab06addd1502009bc4",
+      "src/aigc_gateway/__init__.py": "768f98f82136ee3fa2a0da502645e40ccf4048b74e5a9317ec4ddeee7c791a7c",
+      "src/aigc_gateway/benchmark.py": "47c2e79817478aa79842e18b55fe69e8251e9b34e729a94ff59c4c696ebaecae",
+      "src/aigc_gateway/circuit_breaker.py": "4fb5efa50e7803996ad3a60030099f7bd9a3bc8b69c29de1dcd9356a1b486d84",
+      "src/aigc_gateway/cli.py": "07ff8b52ec16d93a850115f3f9b0843d204529d9c6fba7cfd7e1360464e3dc82",
+      "src/aigc_gateway/idempotency.py": "3d53068bbf3d36a834ec33795123f41ec9f4468dbf8d8d5df9ce4b1efad872e6",
+      "src/aigc_gateway/observability.py": "fc6f1e4bd335e4a5a754ee30ce2403c4517bbbb550f32cc013370a30727e4a60",
+      "src/aigc_gateway/rate_limiter.py": "e5ce01990e46e9b901af4eddf6f8c3815b65261396bd344cf712f90bec5e81b2",
+      "src/aigc_gateway/router.py": "cf9e13c03f5b299210531adc714a92684cdbf9ada0b3448571d3ab385415c6e6",
+      "src/aigc_gateway/semantic_cache.py": "e55ab2d34706a3a958cc784d7e60a914628c7a01e9f249cd7f9ff27d0d5a515d",
+      "src/aigc_gateway/server.py": "6f5594da51ff98ab11d86335d43c8b23f0caf58ed81c15f46e955b67ce85ea99",
+      "src/aigc_gateway/task_runtime.py": "e8a2df019e0ed8f02ca087944f2c517de1445734bcb4b9435cb3c0e4fdb5d981",
+      "tests/test_circuit_breaker_and_router.py": "46faeef4b5bd627906420037bf2a0ba302961682c198593658e995dfc0490e9b",
+      "tests/test_day2_http_contracts.py": "33511ddaab6dbbdf7c55ff21d8796775903858c931d2b44727fb8bbb160d3796",
+      "tests/test_day3_load_contracts.py": "d1d6bb000f2ea56e470f02c356b705d608fb33d6a994a0309338232dda84e586",
+      "tests/test_evidence_process_cleanup.py": "862eb234aa1d23b6efe9360f510f6751e7ab415dca42285c0097b6c2f81dfac3",
+      "tests/test_http_server_sse.py": "4f6b77f1cc5c5564b90e3004607d5f5904af1812c4efed9219276a9b5a06b88e",
+      "tests/test_idempotency_and_dag.py": "f9cddbff76a018010772007a5660f4601b163fcb589b32b2533294bca5d7818e",
+      "tests/test_live_upstream.py": "3a2bfc8c3a708e7351be69a832d55e404de0a164c2916245d1fdce1214ac3028",
+      "tests/test_rate_limiter_and_cache.py": "1645db69cfb4b752013441233372200b2fbf582cabb9f8012b3193bfb0d2fe72",
+      "tests/test_redis_lua_emulation.py": "5522ef865754b7554b0b92dbc6cb9018b15925364e3281792dc5ddc2526fbde3"
+    }
+  },
+  "cutflow": {
+    "sha": "a01c1b26643c22f025852f31457148a5256f9175",
+    "clean_before_run": false,
+    "status_before_run": "M docs/eval_comparison.md\n M scripts/demo_hitl_cli.py\n M src/cutflow_agent/cli.py\n M src/cutflow_agent/refinement.py\n M src/cutflow_agent/workflow.py\n?? docs/day3_walkthrough.md\n?? scripts/run_day3_acceptance.py\n?? tests/test_day3_review.py",
+    "source_sha256": {
+      "pyproject.toml": "052d4b26d5e556c7ac3d89b93636dc6a3cfd85761f132b90204aa228a9b05927",
+      "requirements-repro.txt": "831310d735efba75752bf16b54097c49ad32bd2da01c20758e45eec6a2a461fa",
+      "scripts/demo_hitl_cli.py": "97ecd80df0549739fc0dd6a9549395036203c882efbc9da79600e56c7dd8aa52",
+      "scripts/run_day1_eval.py": "0ff8661337472959a2d6132413b59d87f153f078561b5a1c8c7f741728089a45",
+      "scripts/run_day2_acceptance.py": "b16a4d8c3352479db17c447715bfc3e0e2da1beed110d843a9602f019a0deb4a",
+      "scripts/run_day3_acceptance.py": "485a1efc3dad62e230344d863530de33292bb2f8dc2fb721e30a44c5bff0f4b7",
+      "scripts/run_refinement_eval.py": "14e3cb62a0d6366e7374dcafe945b34d55f74d4ca39356a64efa62676f9be381",
+      "src/cutflow_agent/__init__.py": "9c00b282cd8f44a3724a954186d56ed6aa18e3fd066822fc2f7f84dfbe938602",
+      "src/cutflow_agent/cli.py": "7f2fd2cf77e6dfe5dbdaffa1b47920daa721372de2298cdb60472fdae821000e",
+      "src/cutflow_agent/evaluator.py": "b54bf553d798fdb3a51e92aed994102b53da7999e8048e6f7ef11752a3e1dc1d",
+      "src/cutflow_agent/llm_client.py": "ced1dfdcb45f36926c2f0eeb43ad2292384fe8406e594c92c1b25caf4da97904",
+      "src/cutflow_agent/mcp_protocol.py": "5cb08bd7d98801dc6488c8396758d25a3feb6ec1eae8eec81aed5ce897b1f3f4",
+      "src/cutflow_agent/media_engine.py": "dbc279f9b4292a6b71fa4cb39b378934cbc04f4f2cadda07124c6f26ce0d4730",
+      "src/cutflow_agent/memory.py": "b8fb44b3219b83e3cee32da04a984f9f8a6283d6f0a65630c9162226e3dfe538",
+      "src/cutflow_agent/models.py": "b5bfa08f131c60bdc5134c960b7a81523b9e8a70b3968c41376c33824dfac24e",
+      "src/cutflow_agent/rag.py": "7f24f2acdaac8fba292919bff972813cb66292d034a6f6e238fd578e1928e5d3",
+      "src/cutflow_agent/refinement.py": "527416f2185ba195eca1f24a761b5a860f7dd9a0e58c95d38065f2e3eb69464e",
+      "src/cutflow_agent/state_graph.py": "a2c1f9d6fa9ddc3d21927114bc209f01b4c20d3c050749155865a6cb6c91cfc8",
+      "src/cutflow_agent/timeline.py": "b2a306983622326503620f1c2c224ab7060111274d429d8c16a223b676259c2a",
+      "src/cutflow_agent/workflow.py": "62a04881bfae638048ca9317a0abb3169fdbc7459820d8ec02f65fe9c3bd66b1",
+      "tests/test_day3_review.py": "230a1f840dc6fd7d9d4fe04a6403ebe08d0226f86c4953820b7e4a2d81b11544",
+      "tests/test_llm_strict.py": "38c83fecc67ce1c906d8f1e7e0db3094dd86c667ec616cafbe5ce567f9756cf8",
+      "tests/test_mcp_protocol.py": "2bcd4e0ef6da389101c6b60b3c3fc441be6fd7441d9f535d4e838f2331e27d41",
+      "tests/test_media_integrity.py": "5f89e225a3025d9f504a58ccf2e29251f0d6f3e2433de7c204a830b43a7b74bf",
+      "tests/test_memory_and_rag.py": "84d76b382bc244bfa278a7cbd424f8ea7e2d2e55f2a8fbc127c376b094bfc51f",
+      "tests/test_refinement.py": "6993a547e1328b90e9be7b05765e1b9cf030a0cb310693f7bbbbfd685aeb9402",
+      "tests/test_refinement_cli.py": "7965b4330153075bd292164ca73da21bbfabeb8c9aeb5c0b46092cdd9edbdb7b",
+      "tests/test_state_graph.py": "f9cace4dc829cd68400498d99fc537155a2f79d7307c3680a87dc8cd1b6baba3",
+      "tests/test_timeline.py": "eaf30e1c262baab172db768ce9c30c87a2fc5ee13652a623a7b2ad53630fd016",
+      "tests/test_workflow_e2e.py": "e0c2a44ab1b89ef90e3d44e9c883814ecd6e13ae2caf2f75c7e84162c0be4b4a"
+    }
+  },
+  "python": "3.12.10 (tags/v3.12.10:0cc8128, Apr  8 2025, 12:21:36) [MSC v.1943 64 bit (AMD64)]",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "external_llm_tested": false,
+  "actual_redis_server_tested": false,
+  "phases": [
+    {
+      "name": "load200",
+      "started_at": "2026-12-11T16:02:00.880124+08:00",
+      "finished_at": "2026-12-11T16:02:24.100575+08:00",
+      "command": [
+        "python",
+        "scripts/run_day3_load_200.py",
+        "--out",
+        "D:\\learning\\interview_prep\\final_evidence_staging\\development\\gateway-final-20261211-1608\\load200",
+        "--allow-dirty"
+      ],
+      "exit_code": 0
+    },
+    {
+      "name": "bridge_matrix",
+      "started_at": "2026-12-11T16:02:24.101080+08:00",
+      "finished_at": "2026-12-11T16:02:31.765078+08:00",
+      "command": [
+        "python",
+        "scripts/run_day2_acceptance.py",
+        "--out",
+        "D:\\learning\\interview_prep\\final_evidence_staging\\development\\gateway-final-20261211-1608\\bridge_matrix",
+        "--cutflow-root",
+        "D:\\learning\\interview_prep\\projects\\CutFlow-Agent",
+        "--skip-tests",
+        "--allow-dirty"
+      ],
+      "exit_code": 0
+    },
+    {
+      "name": "lua_contract",
+      "started_at": "2026-12-11T16:02:31.765742+08:00",
+      "finished_at": "2026-12-11T16:02:31.975357+08:00",
+      "command": [
+        "python",
+        "scripts/verify_redis_lua.py",
+        "--backend",
+        "fake"
+      ],
+      "exit_code": 0
+    },
+    {
+      "name": "chaos",
+      "started_at": "2026-12-11T16:02:31.975890+08:00",
+      "finished_at": "2026-12-11T16:02:36.405741+08:00",
+      "command": [
+        "python",
+        "-m",
+        "aigc_gateway.cli",
+        "bench",
+        "--out",
+        "D:\\learning\\interview_prep\\final_evidence_staging\\development\\gateway-final-20261211-1608\\chaos.json"
+      ],
+      "exit_code": 0
+    }
+  ],
+  "full_test_evidence": "load200/pytest_stdout.txt",
+  "test_deduplication": "Full pytest runs in load200; bridge reuses the same unchanged code SHA and explicitly skips a duplicate suite.",
+  "lua_contract": {
+    "backend": "fake",
+    "real_redis_tested": false,
+    "script_sha256": "bf5bf3274ff30808488cea265bbeae89c7b98300b25badc686b60e302dc6c744",
+    "checks": {
+      "dual_deduction": true,
+      "fractional_ttl_rejected_without_write": true,
+      "oversized_nonretryable_without_write": true
+    },
+    "environment": {
+      "fakeredis": "2.41.0",
+      "lupa": "2.8",
+      "lua_version": [
+        5,
+        5
+      ],
+      "redis_client": "8.2.0",
+      "scope": "Redis emulator plus embedded Lua; not server deployment"
+    },
+    "status": "passed"
+  },
+  "functional_checks": {
+    "four_chaos_experiments": true,
+    "six_dag_nodes": true,
+    "both_chaos_modes_successful": true,
+    "fifty_requests_one_mock_execution": true,
+    "replay_and_conflict": true
+  },
+  "benchmark_scope": "Real local scheduling and sockets; simulated sleep providers and mock handler execution counter, no real GPU billing. Timing ratios are observations, not an SLO.",
+  "source_unchanged_during_run": true,
+  "finished_at": "2026-12-11T16:02:36.578400+08:00"
+}

@@ -1,0 +1,52 @@
+{
+  "evidence": "D:\\learning\\interview_prep\\final_evidence_staging\\development\\gateway-final-20261211-1608\\load200",
+  "status_counts": {
+    "200": 170,
+    "429": 30
+  },
+  "groups": {
+    "dag:200": {
+      "n": 40,
+      "p50_ms": 276.574,
+      "p95_ms": 547.329,
+      "p99_ms": 593.241
+    },
+    "limited:200": {
+      "n": 10,
+      "p50_ms": 65.682,
+      "p95_ms": 69.741,
+      "p99_ms": 69.741
+    },
+    "limited:429": {
+      "n": 30,
+      "p50_ms": 50.445,
+      "p95_ms": 62.044,
+      "p99_ms": 62.839
+    },
+    "uncached:200": {
+      "n": 40,
+      "p50_ms": 88.68,
+      "p95_ms": 99.784,
+      "p99_ms": 101.772
+    },
+    "warm_cache:200": {
+      "n": 80,
+      "p50_ms": 134.681,
+      "p95_ms": 163.649,
+      "p99_ms": 167.639
+    }
+  },
+  "checks": {
+    "warmup_succeeded": true,
+    "all_200_connected_before_release": true,
+    "all_expected_samples_present": true,
+    "no_transport_or_server_errors": true,
+    "warm_cache_hits": true,
+    "uncached_requests_succeeded": true,
+    "rate_limit_exercised": true,
+    "some_limited_requests_succeeded": true,
+    "all_dags_completed": true,
+    "pytest_passed": true,
+    "source_unchanged_during_run": true
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "evidence": "D:\\learning\\interview_prep\\final_evidence_staging\\formal\\Gateway-20261211-final\\load200",
+  "status_counts": {
+    "200": 170,
+    "429": 30
+  },
+  "groups": {
+    "dag:200": {
+      "n": 40,
+      "p50_ms": 266.977,
+      "p95_ms": 539.784,
+      "p99_ms": 584.635
+    },
+    "limited:200": {
+      "n": 10,
+      "p50_ms": 26.143,
+      "p95_ms": 27.23,
+      "p99_ms": 27.23
+    },
+    "limited:429": {
+      "n": 30,
+      "p50_ms": 21.148,
+      "p95_ms": 24.631,
+      "p99_ms": 24.846
+    },
+    "uncached:200": {
+      "n": 40,
+      "p50_ms": 34.878,
+      "p95_ms": 39.541,
+      "p99_ms": 39.982
+    },
+    "warm_cache:200": {
+      "n": 80,
+      "p50_ms": 52.619,
+      "p95_ms": 64.045,
+      "p99_ms": 65.053
+    }
+  },
+  "checks": {
+    "warmup_succeeded": true,
+    "all_200_connected_before_release": true,
+    "all_expected_samples_present": true,
+    "no_transport_or_server_errors": true,
+    "warm_cache_hits": true,
+    "uncached_requests_succeeded": true,
+    "rate_limit_exercised": true,
+    "some_limited_requests_succeeded": true,
+    "all_dags_completed": true,
+    "pytest_passed": true,
+    "source_unchanged_during_run": true
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "started_at": "2026-12-11T16:02:24.327806+08:00",
+  "gateway": {
+    "sha": "2089e76c10499da671441942b448df5af8d4124e",
+    "clean_before_run": false,
+    "status_before_run": "M docs/distributed_evolution.md\n M pyproject.toml\n M requirements-repro.txt\n M scripts/redis_dual_bucket.lua\n M scripts/run_day2_acceptance.py\n M scripts/run_day3_load_200.py\n?? docs/day3_walkthrough.md\n?? scripts/run_final_acceptance.py\n?? scripts/verify_redis_lua.py\n?? tests/test_day3_load_contracts.py\n?? tests/test_redis_lua_emulation.py"
+  },
+  "cutflow": {
+    "sha": "a01c1b26643c22f025852f31457148a5256f9175",
+    "clean_before_run": false,
+    "status_before_run": "M docs/eval_comparison.md\n M scripts/demo_hitl_cli.py\n M src/cutflow_agent/cli.py\n M src/cutflow_agent/refinement.py\n M src/cutflow_agent/workflow.py\n?? docs/day3_walkthrough.md\n?? scripts/run_day3_acceptance.py\n?? tests/test_day3_review.py"
+  },
+  "python": "3.12.10 (tags/v3.12.10:0cc8128, Apr  8 2025, 12:21:36) [MSC v.1943 64 bit (AMD64)]",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "status": "passed",
+  "external_llm_tested": false,
+  "pytest_skipped": true,
+  "bridge_cases": [
+    {
+      "fixture_mode": "healthy",
+      "exit_code": 0,
+      "report": "healthy/run.json",
+      "status": "passed",
+      "upstream_request_count": 2
+    },
+    {
+      "fixture_mode": "http_error",
+      "exit_code": 0,
+      "report": "http_error/run.json",
+      "status": "passed",
+      "upstream_request_count": 1
+    },
+    {
+      "fixture_mode": "invalid_json",
+      "exit_code": 0,
+      "report": "invalid_json/run.json",
+      "status": "passed",
+      "upstream_request_count": 1
+    },
+    {
+      "fixture_mode": "invalid_schema",
+      "exit_code": 0,
+      "report": "invalid_schema/run.json",
+      "status": "passed",
+      "upstream_request_count": 1
+    }
+  ],
+  "finished_at": "2026-12-11T16:02:31.631567+08:00"
+}
