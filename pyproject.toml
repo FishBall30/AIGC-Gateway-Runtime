@@ -16,6 +16,7 @@ dependencies = []
 
 [project.optional-dependencies]
 dev = ["pytest>=8.0"]
+lua-test = ["fakeredis[lua]==2.41.0", "lupa==2.8", "redis==8.2.0", "sortedcontainers==2.4.0"]
 
 [project.scripts]
 aigc-gateway = "aigc_gateway.cli:main"

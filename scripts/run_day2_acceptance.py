@@ -10,6 +10,7 @@ import argparse
 import asyncio
 from datetime import datetime, timedelta, timezone
 import json
+import locale
 import os
 from pathlib import Path
 import platform
@@ -46,8 +47,13 @@ def run_process_tree(command, *, cwd, env, timeout):
     except subprocess.TimeoutExpired:
         if os.name == "nt":
             cleanup = subprocess.run(["taskkill", "/PID", str(proc.pid), "/T", "/F"],
-                                     capture_output=True, text=True, timeout=15)
-            detail = f"taskkill exit={cleanup.returncode} {cleanup.stdout} {cleanup.stderr}"
+                                     capture_output=True, timeout=15)
+            # Native Windows diagnostics do not inherit Python's UTF-8 mode.
+            # Decode after capture so a localized message cannot crash a reader thread.
+            native_encoding = locale.getencoding()
+            stdout_text = cleanup.stdout.decode(native_encoding, errors="backslashreplace")
+            stderr_text = cleanup.stderr.decode(native_encoding, errors="backslashreplace")
+            detail = f"taskkill exit={cleanup.returncode} {stdout_text} {stderr_text}"
         else:
             os.killpg(proc.pid, signal.SIGKILL)
             detail = "Killed isolated process group"
@@ -88,7 +94,7 @@ def main():
     parser.add_argument("--cutflow-root", default=str(ROOT.parent / "CutFlow-Agent"))
     parser.add_argument("--cutflow-python", help="Interpreter with CutFlow's pinned dependencies")
     parser.add_argument("--allow-dirty", action="store_true", help="Development evidence only")
-    parser.add_argument("--skip-tests", action="store_true", help="Development only; skipped status is recorded")
+    parser.add_argument("--skip-tests", action="store_true", help="Record a skipped suite when development or a parent run supplies same-SHA full tests")
     args = parser.parse_args()
     cutflow = Path(args.cutflow_root).resolve()
     cutflow_python = Path(args.cutflow_python) if args.cutflow_python else cutflow / ".venv" / ("Scripts/python.exe" if os.name == "nt" else "bin/python")

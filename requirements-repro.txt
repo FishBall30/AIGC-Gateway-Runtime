@@ -6,3 +6,8 @@ iniconfig==2.3.1
 packaging==26.4
 pluggy==1.7.0
 Pygments==2.21.0
+# Optional runtime-free Redis/Lua verification, included in reproducible CI tests.
+fakeredis[lua]==2.41.0
+lupa==2.8
+redis==8.2.0
+sortedcontainers==2.4.0

@@ -2,6 +2,8 @@
 
 **复现与交付入口**：[Windows独立环境](docs/reproduce_windows.md) · [三进程联调实测](docs/experiments/day2_gateway_bridge.md) · [200连接实测](docs/experiments/day3_load200.md)。外部LLM未测；本地HTTP与调度链路真实执行，上游质量/计费使用明确的测试替身。
 
+**Day3与最终验收**：[200连接、Lua契约与面试追问](docs/day3_walkthrough.md) · [三张分布式演进图](docs/distributed_evolution.md)。`scripts/run_final_acceptance.py --out <仓库外新目录>` 聚合全套测试、200连接、四种三进程联调、Lua执行与四组混沌实验，前后核对两个仓库的代码SHA与源文件摘要。Redis脚本通过 fakeredis + Lupa 执行，尚未验证真实Redis服务。
+
 **Day2逐项验收**：[代码原理、命令与追问](docs/day2_walkthrough.md)。`scripts/run_day2_acceptance.py`执行全量测试、失败EWMA轨迹，以及正常响应/HTTP 503/非法JSON/非法分镜结构四种三进程联调。固定失败惩罚不会再降低故障节点的已有EWMA；HTTP文本代理检查上游结构、隔离严格缓存语义，并区分可等待限流与永远装不下的请求。
 
 [Day2正式报告](docs/experiments/day2_acceptance_2026-12-11.md)：**53项测试通过**，四种三进程场景均符合预期；三个故障场景明确failed、无静默回退、无视频输出。被测代码、原始日志及失败归因均可追溯。
@@ -62,6 +64,9 @@ AIGC-Gateway-Runtime/
 ## 4. 快速开始
 
 ```bash
+# 0) 固定验收依赖（核心服务仍只依赖标准库）
+python -m pip install -r requirements-repro.txt
+python -m pip install --no-build-isolation -e .
 # 1) 运行完整单元测试与实测 HTTP/SSE 集成测试
 PYTHONPATH=src pytest -v
 
@@ -102,7 +107,7 @@ python -m aigc_gateway.cli serve --live-upstream --host 127.0.0.1 --port 8088
 
 HTTP 代理是文本 Chat Completions 子集，未支持工具调用、图片/语音输入、全量 OpenAI 参数和生产身份鉴权。响应保留上游 choices/usage，未知 usage 不伪造、未知 cost 为 null。`auto/fast/pro` 是路由提示，live provider 映射至配置的具体模型。压测服务为 stdlib ThreadingHTTPServer，适合本地学习与验证，不能据一次突发压测推出持续容量。
 
-### 最新本地实测
+### 首轮200连接实测（保留历史）
 
 [完整报告](docs/experiments/day3_load200.md)：2026-12-11，干净提交 `f67eaf7`，24 项测试通过。200条真实TCP连接屏障放行，170成功、30预期429、0传输或服务器错误；成功吞吐240.45 requests/s。
 
