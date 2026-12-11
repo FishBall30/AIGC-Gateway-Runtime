@@ -1,0 +1,60 @@
+[
+  {
+    "initial_ewma_ms": 1.0,
+    "failure_samples": [
+      {
+        "before": 1.0,
+        "after": 3.0999999999999996
+      },
+      {
+        "before": 3.0999999999999996,
+        "after": 4.569999999999999
+      },
+      {
+        "before": 4.569999999999999,
+        "after": 5.598999999999999
+      },
+      {
+        "before": 5.598999999999999,
+        "after": 6.319299999999999
+      },
+      {
+        "before": 6.319299999999999,
+        "after": 6.823509999999999
+      }
+    ],
+    "successful_sample_ms": 15.36,
+    "recovered_ewma_ms": 9.383106999914224,
+    "total_calls": 6,
+    "failed_calls": 5
+  },
+  {
+    "initial_ewma_ms": 1000.0,
+    "failure_samples": [
+      {
+        "before": 1000.0,
+        "after": 1000.0
+      },
+      {
+        "before": 1000.0,
+        "after": 1000.0
+      },
+      {
+        "before": 1000.0,
+        "after": 1000.0
+      },
+      {
+        "before": 1000.0,
+        "after": 1000.0
+      },
+      {
+        "before": 1000.0,
+        "after": 1000.0
+      }
+    ],
+    "successful_sample_ms": 14.95,
+    "recovered_ewma_ms": 704.4861999995192,
+    "total_calls": 6,
+    "failed_calls": 5
+  }
+]

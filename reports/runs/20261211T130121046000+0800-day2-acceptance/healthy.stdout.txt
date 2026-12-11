@@ -1,0 +1,1 @@
+{"status": "passed", "report": "D:\\learning\\interview_prep\\day2_evidence_staging\\formal\\Gateway-20261211-day2\\healthy", "external_llm_tested": false}

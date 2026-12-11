@@ -1,0 +1,39 @@
+{
+  "started_at": "2026-12-11T13:01:43.508059+08:00",
+  "python": "3.12.10 (tags/v3.12.10:0cc8128, Apr  8 2025, 12:21:36) [MSC v.1943 64 bit (AMD64)]",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "gateway": {
+    "sha": "e2c864613aaf68e123fb635ce5b5c7cd3a9950b7",
+    "clean_before_run": true,
+    "status_before_run": ""
+  },
+  "cutflow": {
+    "sha": "29dcaf1a0aa7baac330aac9f78d9b7e949f0ecfb",
+    "clean_before_run": true,
+    "status_before_run": ""
+  },
+  "external_llm_tested": false,
+  "upstream_kind": "deterministic_local_http_fixture",
+  "fixture_mode": "http_error",
+  "command": "python scripts/run_day2_e2e_bridge.py --fixture-mode http_error --cutflow-root <CutFlow checkout>",
+  "status": "passed",
+  "expected_workflow_failure": true,
+  "workflow_exit_code": 1,
+  "pids": {
+    "fixture": 6000,
+    "gateway": 14308,
+    "workflow": 10876
+  },
+  "planner_calls": [
+    {
+      "source": "error",
+      "category": "upstream_or_json_error"
+    }
+  ],
+  "checkpoint_status": "failed",
+  "expected_error_category": "upstream_or_json_error",
+  "upstream_request_count": 1,
+  "no_fallback": true,
+  "no_video_export": true,
+  "finished_at": "2026-12-11T13:01:44.197201+08:00"
+}

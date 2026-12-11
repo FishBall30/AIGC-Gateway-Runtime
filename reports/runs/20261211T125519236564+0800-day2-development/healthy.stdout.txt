@@ -1,0 +1,1 @@
+{"status": "passed", "report": "D:\\learning\\interview_prep\\projects\\AIGC-Gateway-Runtime\\reports\\runs\\20261211T125519236564+0800-day2-acceptance\\healthy", "external_llm_tested": false}

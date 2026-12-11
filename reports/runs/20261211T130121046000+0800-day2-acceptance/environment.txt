@@ -1,0 +1,8 @@
+-e git+https://github.com/FishBall30/AIGC-Gateway-Runtime.git@e2c864613aaf68e123fb635ce5b5c7cd3a9950b7#egg=aigc_gateway_runtime
+colorama==0.4.6
+iniconfig==2.3.1
+packaging==26.4
+pluggy==1.7.0
+Pygments==2.21.0
+pytest==8.4.2
+setuptools==84.0.0

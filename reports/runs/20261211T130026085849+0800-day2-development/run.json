@@ -1,0 +1,49 @@
+{
+  "started_at": "2026-12-11T13:00:26.085849+08:00",
+  "gateway": {
+    "sha": "65b5c1207385c8ea7b6394735c80582bbb7e5b50",
+    "clean_before_run": false,
+    "status_before_run": "M README.md\n M scripts/run_day2_e2e_bridge.py\n M src/aigc_gateway/rate_limiter.py\n M src/aigc_gateway/router.py\n M src/aigc_gateway/server.py\n M tests/test_live_upstream.py\n M tests/test_rate_limiter_and_cache.py\n?? docs/day2_walkthrough.md\n?? scripts/run_day2_acceptance.py\n?? tests/test_day2_http_contracts.py\n?? tests/test_evidence_process_cleanup.py"
+  },
+  "cutflow": {
+    "sha": "6562f5036c0ea97127ae3433a8ff5e0f5dc522d1",
+    "clean_before_run": false,
+    "status_before_run": "M README.md\n M src/cutflow_agent/cli.py\n M src/cutflow_agent/mcp_protocol.py\n M src/cutflow_agent/refinement.py\n M src/cutflow_agent/workflow.py\n M tests/test_refinement.py\n?? docs/day2_walkthrough.md\n?? scripts/run_day2_acceptance.py\n?? tests/test_refinement_cli.py"
+  },
+  "python": "3.12.10 (tags/v3.12.10:0cc8128, Apr  8 2025, 12:21:36) [MSC v.1943 64 bit (AMD64)]",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "status": "passed",
+  "external_llm_tested": false,
+  "pytest_skipped": true,
+  "bridge_cases": [
+    {
+      "fixture_mode": "healthy",
+      "exit_code": 0,
+      "report": "healthy/run.json",
+      "status": "passed",
+      "upstream_request_count": 2
+    },
+    {
+      "fixture_mode": "http_error",
+      "exit_code": 0,
+      "report": "http_error/run.json",
+      "status": "passed",
+      "upstream_request_count": 1
+    },
+    {
+      "fixture_mode": "invalid_json",
+      "exit_code": 0,
+      "report": "invalid_json/run.json",
+      "status": "passed",
+      "upstream_request_count": 1
+    },
+    {
+      "fixture_mode": "invalid_schema",
+      "exit_code": 0,
+      "report": "invalid_schema/run.json",
+      "status": "passed",
+      "upstream_request_count": 1
+    }
+  ],
+  "finished_at": "2026-12-11T13:00:32.155928+08:00"
+}

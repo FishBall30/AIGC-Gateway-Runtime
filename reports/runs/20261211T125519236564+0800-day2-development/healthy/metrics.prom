@@ -1,0 +1,12 @@
+gateway_requests_total{endpoint="chat",status="200"} 1.0
+gateway_requests_total{endpoint="chat_stream",status="200"} 1.0
+gateway_request_ms_bucket{le="10.0"} 1
+gateway_request_ms_bucket{le="25.0"} 1
+gateway_request_ms_bucket{le="50.0"} 1
+gateway_request_ms_bucket{le="100.0"} 1
+gateway_request_ms_bucket{le="250.0"} 1
+gateway_request_ms_bucket{le="500.0"} 2
+gateway_request_ms_bucket{le="1000.0"} 2
+gateway_request_ms_bucket{le="+Inf"} 2
+gateway_request_ms_sum 376.442
+gateway_request_ms_count 2

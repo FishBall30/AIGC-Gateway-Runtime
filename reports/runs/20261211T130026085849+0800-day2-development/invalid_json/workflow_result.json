@@ -1,0 +1,61 @@
+{
+  "pid": 28620,
+  "status": "failed",
+  "thread_id": "bridge_28620",
+  "planner_calls": [
+    {
+      "source": "error",
+      "category": "upstream_or_json_error"
+    }
+  ],
+  "error_type": "RuntimeError",
+  "checkpoint_status": "failed",
+  "state": {
+    "asset_namespace": "8b964a79ba55",
+    "user_id": "creator_default",
+    "raw_prompt": "把海边日落旅行素材剪成12秒治愈Vlog，不要感叹号",
+    "seed": 7,
+    "replan_count": 0,
+    "tool_calls": [],
+    "working_memory_log": [],
+    "trace": [
+      {
+        "step": 1,
+        "node": "intent_clarifier",
+        "next_node": "script_planner",
+        "duration_ms": 0.45,
+        "status": "ok"
+      },
+      {
+        "step": 2,
+        "node": "script_planner",
+        "next_node": "script_planner",
+        "duration_ms": 72.864,
+        "status": "error: RuntimeError: Live planner failed (upstream_or_json_error); no deterministic fallback was used."
+      }
+    ],
+    "brief": {
+      "user_id": "creator_default",
+      "raw_prompt": "把海边日落旅行素材剪成12秒治愈Vlog，不要感叹号",
+      "theme": "旅行风景Vlog",
+      "target_duration_ms": 12000,
+      "aspect_ratio": "9:16",
+      "pacing": "slow",
+      "tone": "warm",
+      "language": "zh-CN",
+      "require_voiceover": true,
+      "require_subtitles": true,
+      "forbidden_patterns": [
+        "！",
+        "!"
+      ],
+      "constraints": {
+        "explicit_duration": true,
+        "memory_applied": false
+      }
+    },
+    "remembered_prefs": {},
+    "recalled_episodes": [],
+    "working_context": "[user] 把海边日落旅行素材剪成12秒治愈Vlog，不要感叹号"
+  }
+}

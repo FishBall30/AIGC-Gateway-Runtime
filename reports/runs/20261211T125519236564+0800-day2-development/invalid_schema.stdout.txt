@@ -1,0 +1,1 @@
+{"status": "passed", "expected_failure": "invalid_schema", "report": "D:\\learning\\interview_prep\\projects\\AIGC-Gateway-Runtime\\reports\\runs\\20261211T125519236564+0800-day2-acceptance\\invalid_schema"}

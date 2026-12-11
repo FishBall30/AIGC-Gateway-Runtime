@@ -1,0 +1,1 @@
+{"status": "passed", "expected_failure": "invalid_json", "report": "D:\\learning\\interview_prep\\day2_evidence_staging\\formal\\Gateway-20261211-day2\\invalid_json"}

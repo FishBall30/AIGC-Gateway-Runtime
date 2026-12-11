@@ -1,0 +1,50 @@
+{
+  "started_at": "2026-12-11T13:01:21.046000+08:00",
+  "gateway": {
+    "sha": "e2c864613aaf68e123fb635ce5b5c7cd3a9950b7",
+    "clean_before_run": true,
+    "status_before_run": ""
+  },
+  "cutflow": {
+    "sha": "29dcaf1a0aa7baac330aac9f78d9b7e949f0ecfb",
+    "clean_before_run": true,
+    "status_before_run": ""
+  },
+  "python": "3.12.10 (tags/v3.12.10:0cc8128, Apr  8 2025, 12:21:36) [MSC v.1943 64 bit (AMD64)]",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "status": "passed",
+  "external_llm_tested": false,
+  "pytest_skipped": false,
+  "bridge_cases": [
+    {
+      "fixture_mode": "healthy",
+      "exit_code": 0,
+      "report": "healthy/run.json",
+      "status": "passed",
+      "upstream_request_count": 2
+    },
+    {
+      "fixture_mode": "http_error",
+      "exit_code": 0,
+      "report": "http_error/run.json",
+      "status": "passed",
+      "upstream_request_count": 1
+    },
+    {
+      "fixture_mode": "invalid_json",
+      "exit_code": 0,
+      "report": "invalid_json/run.json",
+      "status": "passed",
+      "upstream_request_count": 1
+    },
+    {
+      "fixture_mode": "invalid_schema",
+      "exit_code": 0,
+      "report": "invalid_schema/run.json",
+      "status": "passed",
+      "upstream_request_count": 1
+    }
+  ],
+  "pytest_exit_code": 0,
+  "finished_at": "2026-12-11T13:01:46.275009+08:00"
+}

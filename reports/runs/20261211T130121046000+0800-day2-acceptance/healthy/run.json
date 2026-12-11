@@ -1,0 +1,97 @@
+{
+  "started_at": "2026-12-11T13:01:41.992498+08:00",
+  "python": "3.12.10 (tags/v3.12.10:0cc8128, Apr  8 2025, 12:21:36) [MSC v.1943 64 bit (AMD64)]",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "gateway": {
+    "sha": "e2c864613aaf68e123fb635ce5b5c7cd3a9950b7",
+    "clean_before_run": true,
+    "status_before_run": ""
+  },
+  "cutflow": {
+    "sha": "29dcaf1a0aa7baac330aac9f78d9b7e949f0ecfb",
+    "clean_before_run": true,
+    "status_before_run": ""
+  },
+  "external_llm_tested": false,
+  "upstream_kind": "deterministic_local_http_fixture",
+  "fixture_mode": "healthy",
+  "command": "python scripts/run_day2_e2e_bridge.py --fixture-mode healthy --cutflow-root <CutFlow checkout>",
+  "status": "passed",
+  "pids": {
+    "fixture": 26712,
+    "gateway": 29708,
+    "workflow": 23484
+  },
+  "upstream_request_count": 2,
+  "storyboard_shots": 3,
+  "critic_passed": true,
+  "artifacts": [
+    {
+      "path": "audio\\1c440e50c170_fixture_01_r0.wav",
+      "bytes": 38444,
+      "sha256": "a4a0fb2fd2dc724a75cfab97aaeab84b724e1be723ca2ccde638977af2aa1ec5"
+    },
+    {
+      "path": "audio\\1c440e50c170_fixture_02_r0.wav",
+      "bytes": 38444,
+      "sha256": "2faa7e30889b871282bc4277dd12c62d0306565bfff346682942e21a74d90429"
+    },
+    {
+      "path": "audio\\1c440e50c170_fixture_03_r0.wav",
+      "bytes": 38444,
+      "sha256": "570d45ba69155537ade0b9188f0c7b2be08bf67aebd9d5fec3e21598342d2880"
+    },
+    {
+      "path": "frames\\1c440e50c170_fixture_01_r0.png",
+      "bytes": 10955,
+      "sha256": "7f7828035306b5e0c5756f735809cd35914e57402ac2ff83a6b03d320c504b7f"
+    },
+    {
+      "path": "frames\\1c440e50c170_fixture_02_r0.png",
+      "bytes": 10839,
+      "sha256": "47d5cf7dbe174623b37bfc590664759fadf9bb26e507ed3049538476d1e546a7"
+    },
+    {
+      "path": "frames\\1c440e50c170_fixture_03_r0.png",
+      "bytes": 11363,
+      "sha256": "3e61abc9d55cf3dd22707589274dfc5b2357933dae3505d155725471c527a2d6"
+    },
+    {
+      "path": "renders\\draft_c62764ce97\\v1\\draft_content.json",
+      "bytes": 4715,
+      "sha256": "2b26184968c3e444718bea039c0649867c475c035dc5438de069eb3368b4d80d"
+    },
+    {
+      "path": "renders\\draft_c62764ce97\\v1\\master_audio.wav",
+      "bytes": 384044,
+      "sha256": "cd9f5ff292254e2a13d991be6f762e800039535dfd94ad9a1d7c46bdb9214143"
+    },
+    {
+      "path": "renders\\draft_c62764ce97\\v1\\preview.avi",
+      "bytes": 1429952,
+      "sha256": "c4ac464973572bfb621eeef9f9d9f9170131982885fde279d246381f1ebdfac8"
+    },
+    {
+      "path": "renders\\draft_c62764ce97\\v1\\subtitles.srt",
+      "bytes": 148,
+      "sha256": "9d59d180c66cd32380da9677561565d2fbbc3d5dd9c1a4b03048aed22afbf5a5"
+    }
+  ],
+  "sse_frames": [
+    {
+      "arrival_ms": 42.59539999475237,
+      "data": "data: {\"id\": \"fixture-stream\", \"object\": \"chat.completion.chunk\", \"choices\": [{\"index\": 0, \"delta\": {\"content\": \"bridge-first\"}, \"finish_reason\": null}]}"
+    },
+    {
+      "arrival_ms": 392.7530999935698,
+      "data": "data: {\"id\": \"fixture-stream\", \"object\": \"chat.completion.chunk\", \"choices\": [{\"index\": 0, \"delta\": {\"content\": \"bridge-last\"}, \"finish_reason\": null}]}"
+    },
+    {
+      "arrival_ms": 393.2961999962572,
+      "data": "data: [DONE]"
+    }
+  ],
+  "first_to_last_ms": 350.1576999988174,
+  "artifact_policy": "Temporary media validated and hashed, then removed; recreate with this script.",
+  "finished_at": "2026-12-11T13:01:43.353608+08:00"
+}

@@ -1,0 +1,38 @@
+{
+  "started_at": "2026-12-11T12:55:22.240792+08:00",
+  "python": "3.12.10 (tags/v3.12.10:0cc8128, Apr  8 2025, 12:21:36) [MSC v.1943 64 bit (AMD64)]",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "gateway": {
+    "sha": "65b5c1207385c8ea7b6394735c80582bbb7e5b50",
+    "clean_before_run": false,
+    "status_before_run": "M scripts/run_day2_e2e_bridge.py\n M src/aigc_gateway/rate_limiter.py\n M src/aigc_gateway/router.py\n M src/aigc_gateway/server.py\n M tests/test_live_upstream.py\n M tests/test_rate_limiter_and_cache.py\n?? reports/runs/20261211T125519236564+0800-day2-acceptance/\n?? scripts/run_day2_acceptance.py\n?? tests/test_day2_http_contracts.py"
+  },
+  "cutflow": {
+    "sha": "6562f5036c0ea97127ae3433a8ff5e0f5dc522d1",
+    "clean_before_run": false,
+    "status_before_run": "M src/cutflow_agent/cli.py\n M src/cutflow_agent/mcp_protocol.py\n M src/cutflow_agent/refinement.py\n M src/cutflow_agent/workflow.py\n M tests/test_refinement.py\n?? reports/runs/20261211T125506449150+0800-day2-acceptance/\n?? scripts/run_day2_acceptance.py\n?? tests/test_refinement_cli.py"
+  },
+  "external_llm_tested": false,
+  "upstream_kind": "deterministic_local_http_fixture",
+  "fixture_mode": "http_error",
+  "command": "python scripts/run_day2_e2e_bridge.py --cutflow-root <CutFlow checkout>",
+  "status": "passed",
+  "expected_workflow_failure": true,
+  "workflow_exit_code": 1,
+  "pids": {
+    "fixture": 34004,
+    "gateway": 33744,
+    "workflow": 9548
+  },
+  "planner_calls": [
+    {
+      "source": "error",
+      "category": "upstream_or_json_error"
+    }
+  ],
+  "checkpoint_status": "failed",
+  "upstream_request_count": 1,
+  "no_fallback": true,
+  "no_video_export": true,
+  "finished_at": "2026-12-11T12:55:23.478782+08:00"
+}
