@@ -1,0 +1,481 @@
+{
+  "pid": 31356,
+  "status": "completed",
+  "thread_id": "thread_c0cc69531b",
+  "state": {
+    "asset_namespace": "25b524ac02ba",
+    "user_id": "creator_default",
+    "raw_prompt": "把海边日落旅行素材剪成12秒治愈Vlog，不要感叹号",
+    "seed": 7,
+    "replan_count": 0,
+    "tool_calls": [
+      {
+        "tool": "search_cloud_album",
+        "ok": true,
+        "attempts": 1
+      },
+      {
+        "tool": "rewrite_caption",
+        "ok": true,
+        "attempts": 1
+      },
+      {
+        "tool": "generate_storyboard_frame",
+        "ok": true,
+        "attempts": 1
+      },
+      {
+        "tool": "synthesize_voiceover",
+        "ok": true,
+        "attempts": 1
+      },
+      {
+        "tool": "rewrite_caption",
+        "ok": true,
+        "attempts": 1
+      },
+      {
+        "tool": "generate_storyboard_frame",
+        "ok": true,
+        "attempts": 1
+      },
+      {
+        "tool": "synthesize_voiceover",
+        "ok": true,
+        "attempts": 1
+      },
+      {
+        "tool": "rewrite_caption",
+        "ok": true,
+        "attempts": 1
+      },
+      {
+        "tool": "generate_storyboard_frame",
+        "ok": true,
+        "attempts": 1
+      },
+      {
+        "tool": "synthesize_voiceover",
+        "ok": true,
+        "attempts": 1
+      },
+      {
+        "tool": "compose_timeline_video",
+        "ok": true,
+        "attempts": 1
+      }
+    ],
+    "working_memory_log": [],
+    "trace": [
+      {
+        "step": 1,
+        "node": "intent_clarifier",
+        "next_node": "script_planner",
+        "duration_ms": 0.399,
+        "status": "ok"
+      },
+      {
+        "step": 2,
+        "node": "script_planner",
+        "next_node": "asset_scout",
+        "duration_ms": 36.074,
+        "status": "ok"
+      },
+      {
+        "step": 3,
+        "node": "asset_scout",
+        "next_node": "creative_executor",
+        "duration_ms": 0.703,
+        "status": "ok"
+      },
+      {
+        "step": 4,
+        "node": "creative_executor",
+        "next_node": "timeline_compiler",
+        "duration_ms": 91.057,
+        "status": "ok"
+      },
+      {
+        "step": 5,
+        "node": "timeline_compiler",
+        "next_node": "quality_critic",
+        "duration_ms": 0.208,
+        "status": "ok"
+      },
+      {
+        "step": 6,
+        "node": "quality_critic",
+        "next_node": "render_export",
+        "duration_ms": 0.104,
+        "status": "ok"
+      },
+      {
+        "step": 7,
+        "node": "render_export",
+        "next_node": "__END__",
+        "duration_ms": 111.037,
+        "status": "ok"
+      }
+    ],
+    "brief": {
+      "user_id": "creator_default",
+      "raw_prompt": "把海边日落旅行素材剪成12秒治愈Vlog，不要感叹号",
+      "theme": "旅行风景Vlog",
+      "target_duration_ms": 12000,
+      "aspect_ratio": "9:16",
+      "pacing": "slow",
+      "tone": "warm",
+      "language": "zh-CN",
+      "require_voiceover": true,
+      "require_subtitles": true,
+      "forbidden_patterns": [
+        "！",
+        "!"
+      ],
+      "constraints": {
+        "explicit_duration": true,
+        "memory_applied": false
+      }
+    },
+    "remembered_prefs": {},
+    "recalled_episodes": [],
+    "working_context": "[user] 把海边日落旅行素材剪成12秒治愈Vlog，不要感叹号",
+    "shots": [
+      {
+        "shot_id": "fixture_01",
+        "order": 1,
+        "visual_prompt": "BRIDGE_FIXTURE_SCENE_1 sea sunset",
+        "narration": "海风轻拂",
+        "duration_ms": 4000,
+        "mood": "warm",
+        "transition": "cut",
+        "preferred_tags": [],
+        "asset_id": "album_001",
+        "generated_frame_path": "<temporary-media>/frames/25b524ac02ba_fixture_01_r0.png",
+        "voiceover_path": "<temporary-media>/audio/25b524ac02ba_fixture_01_r0.wav",
+        "voiceover_duration_ms": 1200
+      },
+      {
+        "shot_id": "fixture_02",
+        "order": 2,
+        "visual_prompt": "BRIDGE_FIXTURE_SCENE_2 sea sunset",
+        "narration": "日落温柔",
+        "duration_ms": 4000,
+        "mood": "warm",
+        "transition": "cut",
+        "preferred_tags": [],
+        "asset_id": "album_013",
+        "generated_frame_path": "<temporary-media>/frames/25b524ac02ba_fixture_02_r0.png",
+        "voiceover_path": "<temporary-media>/audio/25b524ac02ba_fixture_02_r0.wav",
+        "voiceover_duration_ms": 1200
+      },
+      {
+        "shot_id": "fixture_03",
+        "order": 3,
+        "visual_prompt": "BRIDGE_FIXTURE_SCENE_3 sea sunset",
+        "narration": "旅途继续",
+        "duration_ms": 4000,
+        "mood": "warm",
+        "transition": "cut",
+        "preferred_tags": [],
+        "asset_id": "album_008",
+        "generated_frame_path": "<temporary-media>/frames/25b524ac02ba_fixture_03_r0.png",
+        "voiceover_path": "<temporary-media>/audio/25b524ac02ba_fixture_03_r0.wav",
+        "voiceover_duration_ms": 1200
+      }
+    ],
+    "planner_calls": [
+      {
+        "source": "http",
+        "model": "local-fixture",
+        "shots": 3
+      }
+    ],
+    "matched_assets": [
+      {
+        "asset_id": "album_001",
+        "title": "海边日落逆光剪影",
+        "description": "金黄色海边日落晚霞，海浪拍打沙滩，暖色调治愈旅行空镜",
+        "media_type": "video",
+        "tags": [
+          "旅行",
+          "海边",
+          "日落",
+          "治愈",
+          "暖色调",
+          "vlog",
+          "travel",
+          "sunset"
+        ],
+        "duration_ms": 4200,
+        "aspect_ratio": "9:16",
+        "color_palette": [
+          "#F59E0B",
+          "#EA580C",
+          "#1E293B"
+        ],
+        "uri": "cloud://album/travel_sunset_01.mp4",
+        "quality_score": 0.95
+      },
+      {
+        "asset_id": "album_013",
+        "title": "海岛浮潜清澈蓝海",
+        "description": "热带海岛阳光穿透清澈海底珊瑚与鱼群，夏日旅行度假 Vlog 片段",
+        "media_type": "video",
+        "tags": [
+          "旅行",
+          "海岛",
+          "夏日",
+          "海边",
+          "度假",
+          "vlog",
+          "summer",
+          "ocean"
+        ],
+        "duration_ms": 3600,
+        "aspect_ratio": "9:16",
+        "color_palette": [
+          "#0EA5E9",
+          "#2DD4BF",
+          "#F0F9FF"
+        ],
+        "uri": "cloud://album/island_snorkel_13.mp4",
+        "quality_score": 0.94
+      },
+      {
+        "asset_id": "album_008",
+        "title": "橘猫窗台晒太阳",
+        "description": "慵懒胖橘猫趴在阳光窗台打哈欠，萌宠搞笑日常治愈片段",
+        "media_type": "video",
+        "tags": [
+          "萌宠",
+          "猫咪",
+          "搞笑",
+          "治愈",
+          "日常",
+          "pet",
+          "cat"
+        ],
+        "duration_ms": 2800,
+        "aspect_ratio": "9:16",
+        "color_palette": [
+          "#FB923C",
+          "#FEF3C7",
+          "#78350F"
+        ],
+        "uri": "cloud://album/pet_cat_08.mp4",
+        "quality_score": 0.92
+      },
+      {
+        "asset_id": "album_010",
+        "title": "雨夜车窗氛围镜头",
+        "description": "细雨打在车窗玻璃上折射城市暖光，情绪感文案书单配图素材",
+        "media_type": "video",
+        "tags": [
+          "雨夜",
+          "情绪",
+          "文案",
+          "氛围",
+          "治愈",
+          "胶片",
+          "rain",
+          "mood"
+        ],
+        "duration_ms": 4000,
+        "aspect_ratio": "9:16",
+        "color_palette": [
+          "#1E3A8A",
+          "#F59E0B",
+          "#0F172A"
+        ],
+        "uri": "cloud://album/rain_window_10.mp4",
+        "quality_score": 0.88
+      }
+    ],
+    "draft": {
+      "draft_id": "draft_f7e789bea2",
+      "version": 1,
+      "aspect_ratio": "9:16",
+      "fps": 24,
+      "canvas": {
+        "width": 720,
+        "height": 1280
+      },
+      "total_duration_ms": 12000,
+      "tracks": [
+        {
+          "track_id": "track_video_main",
+          "track_type": "video",
+          "clips": [
+            {
+              "clip_id": "vclip_01",
+              "track_type": "video",
+              "start_ms": 0,
+              "end_ms": 4000,
+              "source_uri": "<temporary-media>/frames/25b524ac02ba_fixture_01_r0.png",
+              "text": "",
+              "transition": "cut",
+              "metadata": {
+                "shot_id": "fixture_01",
+                "mood": "warm",
+                "visual_prompt": "BRIDGE_FIXTURE_SCENE_1 sea sunset"
+              },
+              "duration_ms": 4000
+            },
+            {
+              "clip_id": "vclip_02",
+              "track_type": "video",
+              "start_ms": 4000,
+              "end_ms": 8000,
+              "source_uri": "<temporary-media>/frames/25b524ac02ba_fixture_02_r0.png",
+              "text": "",
+              "transition": "cut",
+              "metadata": {
+                "shot_id": "fixture_02",
+                "mood": "warm",
+                "visual_prompt": "BRIDGE_FIXTURE_SCENE_2 sea sunset"
+              },
+              "duration_ms": 4000
+            },
+            {
+              "clip_id": "vclip_03",
+              "track_type": "video",
+              "start_ms": 8000,
+              "end_ms": 12000,
+              "source_uri": "<temporary-media>/frames/25b524ac02ba_fixture_03_r0.png",
+              "text": "",
+              "transition": "cut",
+              "metadata": {
+                "shot_id": "fixture_03",
+                "mood": "warm",
+                "visual_prompt": "BRIDGE_FIXTURE_SCENE_3 sea sunset"
+              },
+              "duration_ms": 4000
+            }
+          ]
+        },
+        {
+          "track_id": "track_audio_vo",
+          "track_type": "audio",
+          "clips": [
+            {
+              "clip_id": "aclip_01",
+              "track_type": "audio",
+              "start_ms": 0,
+              "end_ms": 1200,
+              "source_uri": "<temporary-media>/audio/25b524ac02ba_fixture_01_r0.wav",
+              "text": "海风轻拂",
+              "transition": "none",
+              "metadata": {
+                "shot_id": "fixture_01"
+              },
+              "duration_ms": 1200
+            },
+            {
+              "clip_id": "aclip_02",
+              "track_type": "audio",
+              "start_ms": 4000,
+              "end_ms": 5200,
+              "source_uri": "<temporary-media>/audio/25b524ac02ba_fixture_02_r0.wav",
+              "text": "日落温柔",
+              "transition": "none",
+              "metadata": {
+                "shot_id": "fixture_02"
+              },
+              "duration_ms": 1200
+            },
+            {
+              "clip_id": "aclip_03",
+              "track_type": "audio",
+              "start_ms": 8000,
+              "end_ms": 9200,
+              "source_uri": "<temporary-media>/audio/25b524ac02ba_fixture_03_r0.wav",
+              "text": "旅途继续",
+              "transition": "none",
+              "metadata": {
+                "shot_id": "fixture_03"
+              },
+              "duration_ms": 1200
+            }
+          ]
+        },
+        {
+          "track_id": "track_sub_main",
+          "track_type": "subtitle",
+          "clips": [
+            {
+              "clip_id": "sclip_01",
+              "track_type": "subtitle",
+              "start_ms": 0,
+              "end_ms": 4000,
+              "source_uri": "",
+              "text": "海风轻拂",
+              "transition": "none",
+              "metadata": {
+                "shot_id": "fixture_01"
+              },
+              "duration_ms": 4000
+            },
+            {
+              "clip_id": "sclip_02",
+              "track_type": "subtitle",
+              "start_ms": 4000,
+              "end_ms": 8000,
+              "source_uri": "",
+              "text": "日落温柔",
+              "transition": "none",
+              "metadata": {
+                "shot_id": "fixture_02"
+              },
+              "duration_ms": 4000
+            },
+            {
+              "clip_id": "sclip_03",
+              "track_type": "subtitle",
+              "start_ms": 8000,
+              "end_ms": 12000,
+              "source_uri": "",
+              "text": "旅途继续",
+              "transition": "none",
+              "metadata": {
+                "shot_id": "fixture_03"
+              },
+              "duration_ms": 4000
+            }
+          ]
+        }
+      ],
+      "metadata": {
+        "theme": "旅行风景Vlog",
+        "user_id": "creator_default",
+        "tone": "warm"
+      }
+    },
+    "timeline_validation": {
+      "valid": true,
+      "errors": [],
+      "warnings": []
+    },
+    "critic_feedback": {
+      "passed": true,
+      "overall_score": 1.0,
+      "issues": [],
+      "suggestions": [],
+      "subscores": {
+        "schema": 1.0,
+        "duration": 1.0,
+        "compliance": 1.0,
+        "coverage": 1.0
+      }
+    },
+    "critic_passed": true,
+    "render_artifacts": {
+      "draft_json_path": "<temporary-media>/renders/draft_f7e789bea2/v1/draft_content.json",
+      "srt_path": "<temporary-media>/renders/draft_f7e789bea2/v1/subtitles.srt",
+      "master_audio_path": "<temporary-media>/renders/draft_f7e789bea2/v1/master_audio.wav",
+      "preview_video_path": "<temporary-media>/renders/draft_f7e789bea2/v1/preview.avi",
+      "video_frames_written": 96,
+      "total_duration_ms": 12000
+    }
+  }
+}

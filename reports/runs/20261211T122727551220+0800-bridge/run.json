@@ -1,0 +1,21 @@
+{
+  "started_at": "2026-12-11T12:27:27.259647+08:00",
+  "python": "3.12.10 (tags/v3.12.10:0cc8128, Apr  8 2025, 12:21:36) [MSC v.1943 64 bit (AMD64)]",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "gateway": {
+    "sha": "458536ab462a640fb857a8b6ba42df8ae740d3f2",
+    "clean_before_run": false,
+    "status_before_run": "M src/aigc_gateway/cli.py\n M src/aigc_gateway/router.py\n M src/aigc_gateway/server.py\n?? scripts/run_day2_e2e_bridge.py\n?? tests/test_live_upstream.py"
+  },
+  "cutflow": {
+    "sha": "45c74df384c56fe8dbc2452e666af7533ed8a0e7",
+    "clean_before_run": false,
+    "status_before_run": "M src/cutflow_agent/llm_client.py\n M src/cutflow_agent/mcp_protocol.py\n M src/cutflow_agent/media_engine.py\n M src/cutflow_agent/state_graph.py\n M src/cutflow_agent/workflow.py\n?? src/cutflow_agent/refinement.py\n?? tests/test_llm_strict.py\n?? tests/test_refinement.py"
+  },
+  "external_llm_tested": false,
+  "upstream_kind": "deterministic_local_http_fixture",
+  "command": "python scripts/run_day2_e2e_bridge.py --cutflow-root <CutFlow checkout>",
+  "status": "failed",
+  "error": "KeyError: 'storyboard'",
+  "finished_at": "2026-12-11T12:27:28.588950+08:00"
+}
