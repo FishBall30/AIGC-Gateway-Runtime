@@ -1,0 +1,20 @@
+============================= test session starts =============================
+platform win32 -- Python 3.12.10, pytest-8.4.2, pluggy-1.7.0 -- D:\learning\deeplearning_learn\.venv-torch312\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: D:\learning\interview_prep\projects\AIGC-Gateway-Runtime
+configfile: pyproject.toml
+testpaths: tests
+plugins: platformdirs-4.13.0
+collecting ... collected 9 items
+
+tests/test_circuit_breaker_and_router.py::test_circuit_breaker_three_state_lifecycle PASSED [ 11%]
+tests/test_circuit_breaker_and_router.py::test_gateway_failover_and_sse_streaming PASSED [ 22%]
+tests/test_http_server_sse.py::test_live_http_server_chat_sse_idempotency_dag_and_metrics PASSED [ 33%]
+tests/test_idempotency_and_dag.py::test_idempotency_store_replay_and_conflict PASSED [ 44%]
+tests/test_idempotency_and_dag.py::test_dag_cycle_detection_and_parallel_speedup PASSED [ 55%]
+tests/test_idempotency_and_dag.py::test_dlq_after_retries_exhausted PASSED [ 66%]
+tests/test_rate_limiter_and_cache.py::test_dual_dimension_rpm_and_tpm_rate_limiter PASSED [ 77%]
+tests/test_rate_limiter_and_cache.py::test_sliding_window_counter PASSED [ 88%]
+tests/test_rate_limiter_and_cache.py::test_two_tier_exact_and_semantic_cache_with_lru_and_ttl PASSED [100%]
+
+============================== 9 passed in 1.54s ==============================
