@@ -11,8 +11,10 @@ Supports:
 from __future__ import annotations
 
 import asyncio
+import copy
 import hashlib
 import json
+import math
 import random
 import time
 import urllib.error
@@ -52,6 +54,15 @@ class ModelProvider:
     def update_ewma(self, observed_ms: float, alpha: float = 0.3) -> None:
         self.ewma_latency_ms = alpha * observed_ms + (1.0 - alpha) * self.ewma_latency_ms
 
+    def record_failure_latency(self, observed_ms: float) -> None:
+        """A fast error must never improve a previously slow provider's rank.
+
+        Failures approach a penalty floor; successful observations may lower EWMA
+        again. This is a routing score, not a measurement of successful latency.
+        """
+        penalty = max(self.ewma_latency_ms, self.spec.base_latency_ms * 8, observed_ms)
+        self.update_ewma(penalty)
+
     async def complete(self, prompt: str, *, max_tokens: int = 128, request_options: dict | None = None) -> dict[str, Any]:
         self.total_calls += 1
         t0 = time.perf_counter()
@@ -59,7 +70,7 @@ class ModelProvider:
         await asyncio.sleep(delay_ms / 1000.0)
         if self.spec.failure_rate > 0 and self._rng.random() < self.spec.failure_rate:
             self.failed_calls += 1
-            self.update_ewma(max(self.spec.base_latency_ms * 8, delay_ms))
+            self.record_failure_latency(delay_ms)
             raise RuntimeError(f"Provider '{self.spec.name}' upstream 503 overloaded")
 
         latency_ms = (time.perf_counter() - t0) * 1000.0
@@ -90,7 +101,7 @@ class ModelProvider:
         await asyncio.sleep(ttft_delay)
         if self.spec.failure_rate > 0 and self._rng.random() < self.spec.failure_rate:
             self.failed_calls += 1
-            self.update_ewma(max(self.spec.base_latency_ms * 8, ttft_delay * 1000))
+            self.record_failure_latency(ttft_delay * 1000)
             raise RuntimeError(f"Provider '{self.spec.name}' stream handshake 503")
 
         tokens = [f"chunk_{i} " for i in range(1, chunks + 1)]
@@ -116,6 +127,36 @@ class ModelProvider:
 class _NoRedirect(urllib.request.HTTPRedirectHandler):
     def redirect_request(self, req, fp, code, msg, headers, newurl):
         raise RuntimeError("Upstream redirect rejected")
+
+
+def _usage_total(value: Any) -> int | None:
+    """Absent/null usage is unknown; invalid reported usage must not earn refunds."""
+    if value is None:
+        return None
+    if not isinstance(value, dict):
+        raise ValueError("Invalid usage object")
+    total = value.get("total_tokens")
+    if total is not None and (type(total) is not int or total < 0):
+        raise ValueError("Invalid usage.total_tokens")
+    return total
+
+
+def _validate_stream_event(value: Any) -> bool:
+    if not isinstance(value, dict) or "error" in value or not isinstance(value.get("choices"), list):
+        raise ValueError("Invalid upstream SSE event")
+    _usage_total(value.get("usage"))
+    choices = value["choices"]
+    if not choices and not isinstance(value.get("usage"), dict):
+        raise ValueError("Empty event without usage")
+    for choice in choices:
+        if not isinstance(choice, dict) or not isinstance(choice.get("delta"), dict):
+            raise ValueError("Invalid stream choice")
+        delta = choice["delta"]
+        if delta.get("content") is not None and not isinstance(delta["content"], str):
+            raise ValueError("Only text stream content is supported")
+        if "tool_calls" in delta or "function_call" in delta:
+            raise ValueError("Tool calls are outside this text proxy's contract")
+    return bool(choices)
 
 
 class LiveOpenAIProxyProvider(ModelProvider):
@@ -174,12 +215,13 @@ class LiveOpenAIProxyProvider(ModelProvider):
                 content = value["choices"][0]["message"]["content"]
                 if not isinstance(content, str):
                     raise ValueError("Upstream must return text content")
+                _usage_total(value.get("usage"))
                 return value, content
         try:
             value, content = await asyncio.to_thread(read)
         except Exception:
             self.failed_calls += 1
-            self.update_ewma(max(self.spec.base_latency_ms * 8, (time.perf_counter() - started) * 1000))
+            self.record_failure_latency((time.perf_counter() - started) * 1000)
             raise RuntimeError("Upstream completion failed") from None
         elapsed = (time.perf_counter() - started) * 1000
         self.update_ewma(elapsed)
@@ -198,6 +240,7 @@ class LiveOpenAIProxyProvider(ModelProvider):
                 raise ValueError("Expected SSE response")
             data_lines = []
             consumed = 0
+            saw_choice = False
             while True:
                 line = await asyncio.to_thread(response.readline, 65537)
                 consumed += len(line)
@@ -212,15 +255,16 @@ class LiveOpenAIProxyProvider(ModelProvider):
                     data = "\n".join(data_lines)
                     data_lines.clear()
                     if data == "[DONE]":
+                        if not saw_choice:
+                            raise ValueError("Upstream completed without any choice")
                         self.update_ewma((time.perf_counter() - started) * 1000)
                         return
                     value = json.loads(data)
-                    if not isinstance(value, dict) or "error" in value:
-                        raise ValueError("Invalid upstream SSE event")
+                    saw_choice = _validate_stream_event(value) or saw_choice
                     yield value
         except Exception:
             self.failed_calls += 1
-            self.update_ewma(max(self.spec.base_latency_ms * 8, (time.perf_counter() - started) * 1000))
+            self.record_failure_latency((time.perf_counter() - started) * 1000)
             raise RuntimeError("Upstream stream failed") from None
         finally:
             if response is not None:
@@ -309,29 +353,34 @@ class AIInferenceGateway:
         request_options: dict | None = None,
     ) -> GatewayResponse:
         self.total_requests += 1
-        est_tok = estimated_tokens or self.estimate_tokens(prompt, request_options)
+        est_tok = estimated_tokens if estimated_tokens is not None else self.estimate_tokens(prompt, request_options)
         tier = self.classify_tier(prompt, model)
         namespace = json.dumps([tenant_id, tier, model], ensure_ascii=False)
-        if request_options:
-            namespace += hashlib.sha256(json.dumps(request_options, sort_keys=True, ensure_ascii=False).encode()).hexdigest()
+        strict_cache = bool(request_options) or any(isinstance(p, LiveOpenAIProxyProvider) for p in self.providers)
+        if strict_cache:
+            # Include exact prompt bytes too: normalization must not merge US/us
+            # or whitespace-sensitive requests with otherwise identical options.
+            namespace += hashlib.sha256(json.dumps([prompt, request_options], sort_keys=True, ensure_ascii=False).encode()).hexdigest()
 
         # 1) Dual-dimension RPM + TPM admission control
         rl = self.rate_limiter.allow(f"{tenant_id}:{tier}", estimated_tokens=est_tok)
         if not rl.allowed:
             self.rate_limited_count += 1
+            if rl.reason == "request_exceeds_capacity":
+                return GatewayResponse(ok=False, status_code=400, error="Estimated tokens exceed bucket capacity; reduce the request", headers={"X-RateLimit-Reason": rl.reason})
             return GatewayResponse(
                 ok=False,
                 status_code=429,
-                headers={"Retry-After": str(rl.retry_after_s), "X-RateLimit-Reason": rl.reason},
+                headers={"Retry-After": str(max(1, math.ceil(rl.retry_after_s))), "X-RateLimit-Reason": rl.reason},
                 error=f"Rate limited ({rl.reason}), retry after {rl.retry_after_s}s",
             )
 
         # 2) Exact + Semantic Cache lookup
         if use_cache:
-            cached = self.cache.get(namespace, prompt, allow_semantic=not request_options)
+            cached = self.cache.get(namespace, prompt, allow_semantic=not strict_cache)
             if cached.hit and cached.response is not None:
                 self.rate_limiter.refund_tokens(f"{tenant_id}:{tier}", est_tok)
-                resp_data = dict(cached.response)
+                resp_data = copy.deepcopy(cached.response)
                 resp_data["cache_hit"] = cached.tier
                 resp_data["cache_similarity"] = cached.similarity
                 return GatewayResponse(
@@ -359,15 +408,15 @@ class AIInferenceGateway:
             try:
                 result = await provider.complete(prompt, request_options=request_options)
                 elapsed_ms = (time.perf_counter() - t0) * 1000.0
-                if self.enable_circuit_breaker:
-                    breaker.record_success(elapsed_ms)
-
-                actual_tokens = result.get("usage", {}).get("total_tokens")
-                if isinstance(actual_tokens, int) and actual_tokens >= 0 and actual_tokens < est_tok:
+                actual_tokens = _usage_total(result.get("usage"))
+                if actual_tokens is not None and actual_tokens < est_tok:
                     self.rate_limiter.refund_tokens(f"{tenant_id}:{tier}", est_tok - actual_tokens)
 
                 if use_cache:
-                    self.cache.put(namespace, prompt, result, tokens_per_hit=actual_tokens or est_tok)
+                    self.cache.put(namespace, prompt, copy.deepcopy(result), tokens_per_hit=actual_tokens or est_tok)
+
+                if self.enable_circuit_breaker:
+                    breaker.record_success(elapsed_ms)
 
                 result["cache_hit"] = "miss"
                 return GatewayResponse(
@@ -406,28 +455,37 @@ class AIInferenceGateway:
         rl = self.rate_limiter.allow(f"{tenant_id}:{tier}", estimated_tokens=est_tok)
         if not rl.allowed:
             self.rate_limited_count += 1
-            yield f"data: {json.dumps({'error': rl.reason, 'status': 429}, ensure_ascii=False)}\n\n"
+            status = 400 if rl.reason == "request_exceeds_capacity" else 429
+            error = {"error": rl.reason, "status": status}
+            if status == 429:
+                error["retry_after_s"] = max(1, math.ceil(rl.retry_after_s))
+            yield f"data: {json.dumps(error, ensure_ascii=False)}\n\n"
             yield "data: [DONE]\n\n"
             return
 
+        attempted = 0
         for provider in self._select_candidates(tier):
             breaker = self.breakers[provider.spec.name]
             if self.enable_circuit_breaker and not breaker.allow_request():
                 continue
+            if attempted:
+                self.failovers += 1
+            attempted += 1
             t0 = time.perf_counter()
             emitted = False
             actual_tokens = None
+            stream = provider.stream_complete(prompt, request_options=request_options)
             try:
-                async for chunk in provider.stream_complete(prompt, request_options=request_options):
+                async for chunk in stream:
                     emitted = True
                     if isinstance(chunk.get("usage"), dict):
-                        actual_tokens = chunk["usage"].get("total_tokens")
+                        actual_tokens = _usage_total(chunk["usage"])
                     if "choices" not in chunk:
                         chunk = {**chunk, "object": "chat.completion.chunk", "choices": [{"index": 0, "delta": {"content": chunk.get("delta", "")}, "finish_reason": "stop" if chunk.get("done") else None}]}
                     yield f"data: {json.dumps(chunk, ensure_ascii=False)}\n\n"
                 if self.enable_circuit_breaker:
                     breaker.record_success((time.perf_counter() - t0) * 1000.0)
-                if isinstance(actual_tokens, int) and 0 <= actual_tokens < est_tok:
+                if actual_tokens is not None and actual_tokens < est_tok:
                     self.rate_limiter.refund_tokens(f"{tenant_id}:{tier}", est_tok - actual_tokens)
                 yield "data: [DONE]\n\n"
                 return
@@ -438,8 +496,9 @@ class AIInferenceGateway:
                     yield 'data: {"error":"upstream_stream_interrupted","status":502}\n\n'
                     yield "data: [DONE]\n\n"
                     return
-                self.failovers += 1
                 continue
+            finally:
+                await stream.aclose()
 
         yield f"data: {json.dumps({'error': 'all_providers_unavailable', 'status': 503})}\n\n"
         yield "data: [DONE]\n\n"

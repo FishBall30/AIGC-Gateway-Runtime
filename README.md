@@ -2,6 +2,8 @@
 
 **复现与交付入口**：[Windows独立环境](docs/reproduce_windows.md) · [三进程联调实测](docs/experiments/day2_gateway_bridge.md) · [200连接实测](docs/experiments/day3_load200.md)。外部LLM未测；本地HTTP与调度链路真实执行，上游质量/计费使用明确的测试替身。
 
+**Day2逐项验收**：[代码原理、命令与追问](docs/day2_walkthrough.md)。`scripts/run_day2_acceptance.py`执行全量测试、失败EWMA轨迹，以及正常响应/HTTP 503/非法JSON/非法分镜结构四种三进程联调。固定失败惩罚不会再降低故障节点的已有EWMA；HTTP文本代理检查上游结构、隔离严格缓存语义，并区分可等待限流与永远装不下的请求。
+
 > 创作 Agent 面试实战：**单机 AI 推理网关与异步 AIGC 长任务 DAG 调度原型**。围绕大规模创作产品的工程问题设计，尚无生产规模或真实 GPU 容量验证。
 
 [![Python 3.11+](https://img.shields.io/badge/python-3.11+-blue.svg)](https://www.python.org/downloads/)

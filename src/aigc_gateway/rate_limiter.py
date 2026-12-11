@@ -18,7 +18,7 @@ from dataclasses import dataclass
 class RateLimitDecision:
     allowed: bool
     reason: str = "ok"
-    retry_after_s: float = 0.0
+    retry_after_s: float | None = 0.0
     remaining_rpm: float = 0.0
     remaining_tpm: float = 0.0
 
@@ -85,10 +85,15 @@ class DualDimensionRateLimiter:
 
     def allow(self, key: str, estimated_tokens: int = 100) -> RateLimitDecision:
         """Atomically checks and deducts 1 request and `estimated_tokens` tokens."""
-        cost_tokens = max(1, int(estimated_tokens))
+        if type(estimated_tokens) is not int or estimated_tokens <= 0:
+            raise ValueError("estimated_tokens must be a positive integer")
+        cost_tokens = estimated_tokens
         with self._lock:
             now = self._clock()
             rpm_b, tpm_b = self._get_buckets(key, now)
+            if cost_tokens > tpm_b.capacity:
+                return RateLimitDecision(allowed=False, reason="request_exceeds_capacity", retry_after_s=None,
+                                         remaining_rpm=rpm_b.tokens, remaining_tpm=tpm_b.tokens)
 
             ok_rpm, wait_rpm = rpm_b.can_consume(1.0, now)
             ok_tpm, wait_tpm = tpm_b.can_consume(float(cost_tokens), now)

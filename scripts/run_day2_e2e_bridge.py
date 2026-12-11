@@ -7,6 +7,7 @@ API credentials are read or transmitted. Raw reports contain only demo inputs.
 from __future__ import annotations
 
 import argparse
+from contextlib import ExitStack
 import hashlib
 import json
 import os
@@ -37,7 +38,7 @@ def git_meta(root):
             "status_before_run": status}
 
 
-def fixture(ready, audit):
+def fixture(ready, audit, mode="healthy"):
     class Handler(BaseHTTPRequestHandler):
         protocol_version = "HTTP/1.1"
 
@@ -47,8 +48,17 @@ def fixture(ready, audit):
         def do_POST(self):
             body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
             with Path(audit).open("a", encoding="utf-8") as f:
-                f.write(json.dumps({"path": self.path, "body": body}, ensure_ascii=False) + "\n")
+                f.write(json.dumps({"path": self.path, "body": body, "fixture_mode": mode,
+                                   "planned_http_status": 503 if mode == "http_error" else 200}, ensure_ascii=False) + "\n")
             assert self.path == "/v1/chat/completions"
+            if mode == "http_error":
+                data = b'{"error":{"message":"injected local fixture failure"}}'
+                self.send_response(503)
+                self.send_header("Content-Type", "application/json")
+                self.send_header("Content-Length", str(len(data)))
+                self.end_headers()
+                self.wfile.write(data)
+                return
             if body.get("stream"):
                 self.send_response(200)
                 self.send_header("Content-Type", "text/event-stream")
@@ -79,6 +89,10 @@ def fixture(ready, audit):
                         "message": {"role": "assistant", "content": json.dumps({"shots": shots}, ensure_ascii=False)},
                         "finish_reason": "stop"}],
                         "usage": {"prompt_tokens": 100, "completion_tokens": 80, "total_tokens": 180}}
+            if mode == "invalid_json":
+                response["choices"][0]["message"]["content"] = "This is not JSON."
+            elif mode == "invalid_schema":
+                response["choices"][0]["message"]["content"] = json.dumps({"shots": [{"shot_id": "../escape"}]})
             data = json.dumps(response, ensure_ascii=False).encode("utf-8")
             self.send_response(200)
             self.send_header("Content-Type", "application/json")
@@ -108,13 +122,21 @@ def workflow(cutflow_root, endpoint, result_file, workspace):
     planner = OpenAICompatibleLLMClient(LLMConfig(api_key="local-fixture-not-a-secret",
         base_url=endpoint, model="local-fixture", timeout_s=10.0))
     orch = CutFlowOrchestrator(workspace, planner=planner, render_video=True)
+    thread_id = f"bridge_{os.getpid()}"
     try:
-        result = orch.run("把海边日落旅行素材剪成12秒治愈Vlog，不要感叹号", seed=7)
+        result = orch.run("把海边日落旅行素材剪成12秒治愈Vlog，不要感叹号", seed=7, thread_id=thread_id)
         write_json(result_file, {"pid": os.getpid(), "status": result.status,
                                "planner_calls": planner.calls,
                                "thread_id": result.thread_id, "state": result.state})
         if result.status != "completed":
             raise RuntimeError("CutFlow did not complete")
+    except Exception as exc:
+        record = orch.checkpointer.load_latest(thread_id)
+        write_json(result_file, {"pid": os.getpid(), "status": "failed", "thread_id": thread_id,
+                   "planner_calls": planner.calls, "error_type": type(exc).__name__,
+                   "checkpoint_status": record.status if record else None,
+                   "state": record.state if record else {}})
+        raise
     finally:
         orch.long_term_memory.close()
         orch.checkpointer.close()
@@ -141,9 +163,10 @@ def main():
     parser.add_argument("--workspace")
     parser.add_argument("--cutflow-root", default=str(ROOT.parent / "CutFlow-Agent"))
     parser.add_argument("--out", help="New run directory (must not exist)")
+    parser.add_argument("--fixture-mode", choices=["healthy", "http_error", "invalid_json", "invalid_schema"], default="healthy")
     args = parser.parse_args()
     if args.role == "fixture":
-        return fixture(args.ready, args.audit)
+        return fixture(args.ready, args.audit, args.fixture_mode)
     if args.role == "gateway":
         return gateway(args.ready, args.endpoint)
     if args.role == "workflow":
@@ -155,7 +178,8 @@ def main():
     metadata = {"started_at": timestamp, "python": sys.version, "platform": platform.platform(),
                 "gateway": git_meta(ROOT), "cutflow": git_meta(cutflow),
                 "external_llm_tested": False, "upstream_kind": "deterministic_local_http_fixture",
-                "command": "python scripts/run_day2_e2e_bridge.py --cutflow-root <CutFlow checkout>",
+                "fixture_mode": args.fixture_mode,
+                "command": f"python scripts/run_day2_e2e_bridge.py --fixture-mode {args.fixture_mode} --cutflow-root <CutFlow checkout>",
                 "status": "running"}
     out = Path(args.out) if args.out else ROOT / "reports/runs" / (datetime.now(TZ).strftime("%Y%m%dT%H%M%S%f%z") + "-bridge")
     out.mkdir(parents=True, exist_ok=False)
@@ -176,11 +200,24 @@ def main():
         processes.append(proc)
         return proc
 
+    def stop_children():
+        for proc in reversed(processes):
+            if proc.poll() is None:
+                proc.terminate()
+                try:
+                    proc.wait(timeout=5)
+                except subprocess.TimeoutExpired:
+                    proc.kill()
+                    proc.wait(timeout=5)
+
     try:
-        with tempfile.TemporaryDirectory(prefix="cutflow-bridge-") as temp:
-            temp = Path(temp)
+        with ExitStack() as stack:
+            temp = Path(stack.enter_context(tempfile.TemporaryDirectory(prefix="cutflow-bridge-")))
+            # LIFO: terminate/wait for SQLite and HTTP owners BEFORE deleting files.
+            stack.callback(stop_children)
             fixture_ready, gateway_ready = temp / "fixture.json", temp / "gateway.json"
-            fixture_proc = launch("fixture", "--ready", fixture_ready, "--audit", out / "upstream_requests.jsonl")
+            fixture_proc = launch("fixture", "--ready", fixture_ready, "--audit", out / "upstream_requests.jsonl",
+                                  "--fixture-mode", args.fixture_mode)
             fixture_info = wait_ready(fixture_proc, fixture_ready)
             gateway_proc = launch("gateway", "--ready", gateway_ready, "--endpoint", f"http://127.0.0.1:{fixture_info['port']}/v1")
             gateway_info = wait_ready(gateway_proc, gateway_ready)
@@ -188,6 +225,32 @@ def main():
             proc = launch("workflow", "--cutflow-root", cutflow, "--endpoint", base + "/v1",
                           "--result", out / "workflow_result.json", "--workspace", temp / "media")
             proc.wait(timeout=120)
+            if args.fixture_mode != "healthy":
+                result = json.loads((out / "workflow_result.json").read_text(encoding="utf-8"))
+                assert proc.returncode != 0 and result["status"] == "failed"
+                assert result["checkpoint_status"] == "failed"
+                assert result["planner_calls"] and all(c["source"] == "error" for c in result["planner_calls"])
+                expected_category = "invalid_storyboard_schema" if args.fixture_mode == "invalid_schema" else "upstream_or_json_error"
+                assert all(c["category"] == expected_category for c in result["planner_calls"]), "Failure occurred at the wrong boundary"
+                assert "render_artifacts" not in result["state"]
+                assert not list((temp / "media").rglob("*.avi")), "Invalid upstream output must not export a video"
+                with urlopen(base + "/metrics", timeout=5) as response:
+                    failure_metrics = response.read().decode()
+                (out / "metrics.prom").write_text(failure_metrics, encoding="utf-8")
+                expected_http = 503 if args.fixture_mode == "http_error" else 200
+                assert f'gateway_requests_total{{endpoint="chat",status="{expected_http}"}}' in failure_metrics
+                requests = [json.loads(line) for line in (out / "upstream_requests.jsonl").read_text(encoding="utf-8").splitlines()]
+                assert requests and all(r["fixture_mode"] == args.fixture_mode for r in requests)
+                assert all(r["planned_http_status"] == (503 if args.fixture_mode == "http_error" else 200) for r in requests)
+                pids = {"fixture": fixture_info["pid"], "gateway": gateway_info["pid"], "workflow": result["pid"]}
+                assert len(set(pids.values())) == 3
+                metadata.update(status="passed", expected_workflow_failure=True,
+                                workflow_exit_code=proc.returncode, pids=pids,
+                                planner_calls=result["planner_calls"], checkpoint_status=result["checkpoint_status"],
+                                expected_error_category=expected_category,
+                                upstream_request_count=len(requests), no_fallback=True, no_video_export=True)
+                print(json.dumps({"status": "passed", "expected_failure": args.fixture_mode, "report": str(out)}, ensure_ascii=False))
+                return
             if proc.returncode:
                 raise RuntimeError(f"workflow child exit {proc.returncode}")
             result = json.loads((out / "workflow_result.json").read_text(encoding="utf-8"))
@@ -240,14 +303,7 @@ def main():
         metadata.update(status="failed", error=f"{type(exc).__name__}: {exc}")
         raise
     finally:
-        for proc in reversed(processes):
-            if proc.poll() is None:
-                proc.terminate()
-                try:
-                    proc.wait(timeout=5)
-                except subprocess.TimeoutExpired:
-                    proc.kill()
-                    proc.wait(timeout=5)
+        stop_children()
         for handle in handles:
             handle.close()
         metadata["finished_at"] = datetime.now(TZ).isoformat()

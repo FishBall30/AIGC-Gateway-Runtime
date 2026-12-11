@@ -29,6 +29,10 @@ def upstream():
                 self.send_response(200)
                 self.send_header("Content-Type", "text/event-stream")
                 self.end_headers()
+                if "raw_stream" in state:
+                    self.wfile.write(state["raw_stream"])
+                    self.wfile.flush()
+                    return
                 chunk = {"choices": [{"index": 0, "delta": {"content": "首块"}}]}
                 self.wfile.write(("data: " + json.dumps(chunk) + "\n\n").encode())
                 self.wfile.flush()
@@ -40,6 +44,8 @@ def upstream():
                 self.wfile.flush()
                 return
             out = {"model": body["model"], "choices": [{"message": {"role": "assistant", "content": "{\"shots\": []}"}}], "usage": {"total_tokens": 20}}
+            if "usage" in state:
+                out["usage"] = state["usage"]
             raw = json.dumps(out).encode()
             self.send_response(200)
             self.send_header("Content-Type", "application/json")
@@ -144,3 +150,132 @@ def test_live_remote_http_and_credentials_in_url_rejected():
     for url in ("http://example.com/v1", "https://user:password@example.com/v1", "https://example.com/v1?key=secret"):
         with pytest.raises(ValueError):
             LiveOpenAIProxyProvider(ProviderSpec("x", "x", "pro"), base_url=url, api_key="local-fixture-key")
+
+
+@pytest.mark.parametrize("stream", [False, True])
+def test_failure_never_improves_slow_provider_rank(stream):
+    p = ModelProvider(ProviderSpec("bad", "bad", "fast", base_latency_ms=1, failure_rate=1))
+    p.ewma_latency_ms = 1000
+    async def run():
+        for _ in range(3):
+            before = p.ewma_latency_ms
+            with pytest.raises(RuntimeError):
+                if stream:
+                    async for _ in p.stream_complete("x"):
+                        pass
+                else:
+                    await p.complete("x")
+            assert p.ewma_latency_ms >= before
+        # Actual recovery samples may lower the score again.
+        p.update_ewma(1)
+        assert p.ewma_latency_ms < 1000
+    asyncio.run(run())
+
+
+def test_live_failure_never_improves_slow_provider_rank(upstream):
+    upstream["mode"] = "fail"
+    p = provider(upstream)
+    p.ewma_latency_ms = 1000
+    with pytest.raises(RuntimeError):
+        asyncio.run(p.complete("x"))
+    assert p.ewma_latency_ms >= 1000
+
+
+def test_live_prompt_only_cache_never_uses_normalized_or_semantic_match(upstream):
+    p = provider(upstream)
+    gw = AIInferenceGateway([p])
+    async def run():
+        first = await gw.chat_completions(tenant_id="x", prompt="Translate US")
+        second = await gw.chat_completions(tenant_id="x", prompt="Translate us")
+        cached = await gw.chat_completions(tenant_id="x", prompt="Translate US")
+        assert first.data["cache_hit"] == second.data["cache_hit"] == "miss"
+        assert cached.data["cache_hit"] == "exact"
+        assert p.total_calls == 2
+    asyncio.run(run())
+
+
+@pytest.mark.parametrize("raw", [b"data: {}\n\ndata: [DONE]\n\n", b"data: [DONE]\n\n", b'data: {"choices":"bad"}\n\ndata: [DONE]\n\n', b'data: {"choices":[{"delta":{"content":12}}]}\n\ndata: [DONE]\n\n'])
+def test_invalid_or_empty_upstream_stream_is_not_success(upstream, raw):
+    upstream["raw_stream"] = raw
+    p = provider(upstream)
+    async def run():
+        return [chunk async for chunk in p.stream_complete("x")]
+    with pytest.raises(RuntimeError, match="stream failed"):
+        asyncio.run(run())
+    assert p.failed_calls == 1
+
+
+def test_null_usage_is_unknown_and_not_refunded(upstream):
+    upstream["usage"] = None
+    p = provider(upstream)
+    gw = AIInferenceGateway([p])
+    class RecordingLimiter:
+        refunds = []
+        def allow(self, *args, **kwargs):
+            from aigc_gateway.rate_limiter import RateLimitDecision
+            return RateLimitDecision(True)
+        def refund_tokens(self, key, amount):
+            self.refunds.append(amount)
+    gw.rate_limiter = RecordingLimiter()
+    result = asyncio.run(gw.chat_completions(tenant_id="x", prompt="x", use_cache=False))
+    assert result.ok and result.data["usage"] is None
+    assert not gw.rate_limiter.refunds
+
+
+@pytest.mark.parametrize("usage", [{"total_tokens": True}, {"total_tokens": -1}, {"total_tokens": "10"}, []])
+def test_invalid_usage_is_rejected_before_success(upstream, usage):
+    upstream["usage"] = usage
+    p = provider(upstream)
+    with pytest.raises(RuntimeError):
+        asyncio.run(p.complete("x"))
+    assert p.failed_calls == 1
+
+
+def test_strict_cache_preserves_case_and_does_not_share_mutable_response():
+    class NestedProvider(ModelProvider):
+        async def complete(self, prompt, **kwargs):
+            result = await super().complete(prompt, **kwargs)
+            result["choices"] = [{"message": {"content": prompt}}]
+            return result
+    p = NestedProvider(ProviderSpec("sim", "sim", "fast", base_latency_ms=1))
+    gw = AIInferenceGateway([p])
+    async def run():
+        first = await gw.chat_completions(tenant_id="x", prompt="Translate US", request_options={"temperature": 0})
+        first.data["choices"][0]["message"]["content"] = "mutated"
+        second = await gw.chat_completions(tenant_id="x", prompt="Translate us", request_options={"temperature": 0})
+        cached = await gw.chat_completions(tenant_id="x", prompt="Translate US", request_options={"temperature": 0})
+        cached.data["choices"][0]["message"]["content"] = "mutated again"
+        last = await gw.chat_completions(tenant_id="x", prompt="Translate US", request_options={"temperature": 0})
+        assert second.data["choices"][0]["message"]["content"] == "Translate us"
+        assert last.data["choices"][0]["message"]["content"] == "Translate US"
+        assert p.total_calls == 2
+    asyncio.run(run())
+
+
+def test_closing_gateway_stream_closes_provider_generator():
+    class ClosingProvider(ModelProvider):
+        closed = False
+        async def stream_complete(self, prompt, **kwargs):
+            try:
+                yield {"delta": "first"}
+                yield {"delta": "second"}
+            finally:
+                self.closed = True
+    p = ClosingProvider(ProviderSpec("fixture", "fixture", "fast"))
+    gw = AIInferenceGateway([p])
+    async def run():
+        stream = gw.stream_sse(tenant_id="x", prompt="x")
+        await anext(stream)
+        await stream.aclose()
+        assert p.closed
+    asyncio.run(run())
+
+
+def test_stream_failure_without_backup_is_not_counted_as_failover():
+    p = ModelProvider(ProviderSpec("bad", "bad", "fast", base_latency_ms=1, failure_rate=1))
+    gw = AIInferenceGateway([p])
+    async def run():
+        return [f async for f in gw.stream_sse(tenant_id="x", prompt="x")]
+    frames = asyncio.run(run())
+    assert '"status": 503' in frames[0]
+    assert gw.failovers == 0

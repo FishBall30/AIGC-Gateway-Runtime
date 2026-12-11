@@ -24,6 +24,19 @@ from .router import AIInferenceGateway, LiveOpenAIProxyProvider, ModelProvider, 
 from .task_runtime import AIGCJob, AIGCTaskRuntime, AsyncDAGScheduler, DAGCycleError, DAGNode
 
 
+def _sse_error(frame: str | None) -> dict[str, Any]:
+    """Only our top-level error envelope controls HTTP status, never model text."""
+    if frame is None or not frame.startswith("data: "):
+        return {}
+    try:
+        value = json.loads(frame[6:].strip())
+    except ValueError:
+        return {}
+    if isinstance(value, dict) and "error" in value and "choices" not in value and type(value.get("status")) is int:
+        return value
+    return {}
+
+
 def build_default_gateway_stack(*, live_upstream: bool = False) -> tuple[AIInferenceGateway, AIGCTaskRuntime, AsyncDAGScheduler, MetricsRegistry]:
     """Builds a ready-to-serve gateway + async AIGC runtime stack."""
     providers = [
@@ -221,6 +234,9 @@ class GatewayHTTPServer:
                     if "stream" in body and not isinstance(body["stream"], bool):
                         self._send_json(400, {"error": "stream must be boolean"})
                         return
+                    if "use_cache" in body and not isinstance(body["use_cache"], bool):
+                        self._send_json(400, {"error": "use_cache must be boolean"})
+                        return
                     stream = body.get("stream", False)
 
                     if stream:
@@ -228,24 +244,35 @@ class GatewayHTTPServer:
                         async def next_frame():
                             return await anext(generator, None)
                         status = 200
+                        headers_sent = False
                         try:
                             frame = parent._run_coro(next_frame())
-                            if frame and '"status": 429' in frame:
-                                status = 429
-                            elif frame and '"status": 503' in frame:
-                                status = 503
+                            error = _sse_error(frame)
+                            if error:
+                                status = error["status"]
                             self.send_response(status)
                             self.send_header("Content-Type", "text/event-stream; charset=utf-8")
                             self.send_header("Cache-Control", "no-cache")
                             self.send_header("X-Trace-Id", trace_id)
                             self.send_header("Connection", "close")
+                            if status == 429:
+                                self.send_header("Retry-After", str(error["retry_after_s"]))
                             self.end_headers()
+                            headers_sent = True
                             self.close_connection = True
                             while frame is not None:
+                                stream_error = _sse_error(frame)
+                                if stream_error:
+                                    parent.metrics.inc_counter("gateway_stream_errors_total", status=str(stream_error["status"]))
                                 self.wfile.write(frame.encode("utf-8"))
                                 self.wfile.flush()
                                 frame = parent._run_coro(next_frame())
-                        except (BrokenPipeError, ConnectionResetError, concurrent.futures.TimeoutError):
+                        except concurrent.futures.TimeoutError:
+                            parent.metrics.inc_counter("gateway_stream_errors_total", status="504")
+                            if not headers_sent:
+                                status = 504
+                                self._send_json(504, {"error": "Request deadline exceeded"})
+                        except (BrokenPipeError, ConnectionResetError):
                             status = 499
                         finally:
                             parent._run_coro(generator.aclose())

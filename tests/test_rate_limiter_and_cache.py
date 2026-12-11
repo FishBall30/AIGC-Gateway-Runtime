@@ -1,5 +1,6 @@
 from aigc_gateway.rate_limiter import DualDimensionRateLimiter, SlidingWindowCounter
 from aigc_gateway.semantic_cache import TwoTierSemanticCache
+import pytest
 
 
 class FakeClock:
@@ -52,6 +53,22 @@ def test_sliding_window_counter():
     assert d.retry_after_s == 8.0
     clk.advance(8.1)
     assert sw.allow("k1").allowed is True
+
+
+def test_impossible_token_cost_has_no_retry_delay_and_does_not_consume_rpm():
+    limiter = DualDimensionRateLimiter(rpm_limit=1, tpm_limit=100)
+    result = limiter.allow("tenant", estimated_tokens=101)
+    assert not result.allowed
+    assert result.reason == "request_exceeds_capacity"
+    assert result.retry_after_s is None
+    assert limiter.allow("tenant", estimated_tokens=100).allowed
+
+
+@pytest.mark.parametrize("cost", [0, -1, True, 1.5, "10"])
+def test_invalid_token_cost_rejected(cost):
+    limiter = DualDimensionRateLimiter()
+    with pytest.raises(ValueError, match="positive integer"):
+        limiter.allow("tenant", estimated_tokens=cost)
 
 
 def test_two_tier_exact_and_semantic_cache_with_lru_and_ttl():
