@@ -1,0 +1,197 @@
+{
+  "started_at": "2026-12-12T09:55:21.479785+08:00",
+  "status": "passed",
+  "source_before": {
+    "sha": "582ba5616654cc22c15044a0bb9709e87ecf87f8",
+    "clean_before_run": true,
+    "status_before_run": "",
+    "source_sha256": {
+      "pyproject.toml": "dfdf996d8bb716caf502ed78c057bed7407b8bd034a8797ffaa6dbdc0613a6b0",
+      "requirements-repro.txt": "90df717ac5a2e41387883d4183b8115f06c5cb2e0b21eb04a1127f9c8f524c2c",
+      "scripts/redis_dual_bucket.lua": "bf5bf3274ff30808488cea265bbeae89c7b98300b25badc686b60e302dc6c744",
+      "scripts/run_controlled_breaker.py": "31a06902237ab8f82881c8a7f70188271e46e4a7c1853ee950fc43ac974a691d",
+      "scripts/run_day1_bench.py": "6ae6666e5928e333aa868dc13f42cd0dd57fe26689cbaea8ee94e9f5e3813f22",
+      "scripts/run_day2_acceptance.py": "c841d664df4e275c689181bd3126d675bfc91221bc31ce61936a6d11284b5f93",
+      "scripts/run_day2_e2e_bridge.py": "1cbee7bd30064361357f804a1bd7e91efc31a468e45e03b1287e3adbf31ab416",
+      "scripts/run_day3_load_200.py": "593dc5f3519662e041db521e4a4ab4f4cd8bd8f711a215cecb00b6a0850a97b9",
+      "scripts/run_final_acceptance.py": "080bda675911af85b4e79e74055801153d2a056fca3c7fce7367469656332e5e",
+      "scripts/verify_redis_lua.py": "cac94fefb1d80cb1ccb36ddfa323cabd4b5d76a7ac7b99ab06addd1502009bc4",
+      "src/aigc_gateway/__init__.py": "768f98f82136ee3fa2a0da502645e40ccf4048b74e5a9317ec4ddeee7c791a7c",
+      "src/aigc_gateway/benchmark.py": "47c2e79817478aa79842e18b55fe69e8251e9b34e729a94ff59c4c696ebaecae",
+      "src/aigc_gateway/circuit_breaker.py": "4fb5efa50e7803996ad3a60030099f7bd9a3bc8b69c29de1dcd9356a1b486d84",
+      "src/aigc_gateway/cli.py": "07ff8b52ec16d93a850115f3f9b0843d204529d9c6fba7cfd7e1360464e3dc82",
+      "src/aigc_gateway/idempotency.py": "3d53068bbf3d36a834ec33795123f41ec9f4468dbf8d8d5df9ce4b1efad872e6",
+      "src/aigc_gateway/observability.py": "fc6f1e4bd335e4a5a754ee30ce2403c4517bbbb550f32cc013370a30727e4a60",
+      "src/aigc_gateway/rate_limiter.py": "e5ce01990e46e9b901af4eddf6f8c3815b65261396bd344cf712f90bec5e81b2",
+      "src/aigc_gateway/router.py": "cf9e13c03f5b299210531adc714a92684cdbf9ada0b3448571d3ab385415c6e6",
+      "src/aigc_gateway/semantic_cache.py": "e55ab2d34706a3a958cc784d7e60a914628c7a01e9f249cd7f9ff27d0d5a515d",
+      "src/aigc_gateway/server.py": "6f5594da51ff98ab11d86335d43c8b23f0caf58ed81c15f46e955b67ce85ea99",
+      "src/aigc_gateway/task_runtime.py": "e8a2df019e0ed8f02ca087944f2c517de1445734bcb4b9435cb3c0e4fdb5d981",
+      "tests/test_circuit_breaker_and_router.py": "46faeef4b5bd627906420037bf2a0ba302961682c198593658e995dfc0490e9b",
+      "tests/test_controlled_breaker_experiment.py": "b3e416f3273842494c6e46253ed30a9fd23ca7ffcbc1589c5a5ad7a16612fbfa",
+      "tests/test_day2_http_contracts.py": "33511ddaab6dbbdf7c55ff21d8796775903858c931d2b44727fb8bbb160d3796",
+      "tests/test_day3_load_contracts.py": "d1d6bb000f2ea56e470f02c356b705d608fb33d6a994a0309338232dda84e586",
+      "tests/test_evidence_process_cleanup.py": "862eb234aa1d23b6efe9360f510f6751e7ab415dca42285c0097b6c2f81dfac3",
+      "tests/test_http_server_sse.py": "4f6b77f1cc5c5564b90e3004607d5f5904af1812c4efed9219276a9b5a06b88e",
+      "tests/test_idempotency_and_dag.py": "f9cddbff76a018010772007a5660f4601b163fcb589b32b2533294bca5d7818e",
+      "tests/test_live_upstream.py": "3a2bfc8c3a708e7351be69a832d55e404de0a164c2916245d1fdce1214ac3028",
+      "tests/test_rate_limiter_and_cache.py": "1645db69cfb4b752013441233372200b2fbf582cabb9f8012b3193bfb0d2fe72",
+      "tests/test_redis_lua_emulation.py": "5522ef865754b7554b0b92dbc6cb9018b15925364e3281792dc5ddc2526fbde3"
+    }
+  },
+  "command": [
+    "D:\\learning\\interview_prep\\projects\\AIGC-Gateway-Runtime\\.venv\\Scripts\\python.exe",
+    "scripts\\run_controlled_breaker.py",
+    "--out",
+    "D:\\learning\\interview_prep\\bytedance_agent_prep\\local_checks\\20261212-gateway-controlled-breaker-formal"
+  ],
+  "cwd": "D:\\learning\\interview_prep\\projects\\AIGC-Gateway-Runtime",
+  "python": "3.12.10 (tags/v3.12.10:0cc8128, Apr  8 2025, 12:21:36) [MSC v.1943 64 bit (AMD64)]",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "development_run": false,
+  "external_llm_tested": false,
+  "actual_network_tested": false,
+  "measured_latency_benchmark": false,
+  "scope": "Actual CircuitBreaker methods with injected logical clock and deterministic provider outcome labels. Fixed primary-first routing, no EWMA/cache/randomness or real upstream calls.",
+  "logical_clock_note": "Logical seconds are prescribed inputs, independent of elapsed wall time. Latency labels are inputs to record_success, not measured delays. snapshot() itself may transition an expired OPEN state to HALF_OPEN.",
+  "not_tested": [
+    "real upstream or GPU",
+    "HTTP routing integration",
+    "latency or throughput improvement",
+    "multithreaded breaker races",
+    "generation/permit isolation of late callbacks from previous OPEN cycles (not implemented by this breaker)",
+    "distributed breaker coordination"
+  ],
+  "phases": [
+    {
+      "name": "environment",
+      "command": [
+        "D:\\learning\\interview_prep\\projects\\AIGC-Gateway-Runtime\\.venv\\Scripts\\python.exe",
+        "-m",
+        "pip",
+        "freeze"
+      ],
+      "started_at": "2026-12-12T09:55:21.585766+08:00",
+      "finished_at": "2026-12-12T09:55:21.861057+08:00",
+      "exit_code": 0
+    },
+    {
+      "name": "pytest",
+      "command": [
+        "D:\\learning\\interview_prep\\projects\\AIGC-Gateway-Runtime\\.venv\\Scripts\\python.exe",
+        "-m",
+        "pytest",
+        "-q"
+      ],
+      "started_at": "2026-12-12T09:55:21.861057+08:00",
+      "finished_at": "2026-12-12T09:55:43.133274+08:00",
+      "exit_code": 0
+    }
+  ],
+  "checks": {
+    "failure_identical_complete_schedule": true,
+    "failure_all_16_successful": true,
+    "failure_controlled_call_counts": true,
+    "failure_bad_calls_11_to_6": true,
+    "failure_backup_tradeoff": true,
+    "failure_open_probe_reopen_recover": true,
+    "slow_success_identical_complete_schedule": true,
+    "slow_success_all_16_successful": true,
+    "slow_success_controlled_call_counts": true,
+    "slow_success_bad_calls_11_to_6": true,
+    "slow_success_backup_tradeoff": true,
+    "slow_success_open_probe_reopen_recover": true,
+    "two_outstanding_probe_limit": true
+  },
+  "counts": {
+    "failure": {
+      "disabled": {
+        "requests": 16,
+        "successful_requests": 16,
+        "primary_calls": 16,
+        "primary_failures": 11,
+        "primary_slow_successes": 0,
+        "backup_calls": 11,
+        "primary_calls_blocked": 0,
+        "recovered_primary_calls_blocked": 0,
+        "open_trips": 0
+      },
+      "enabled": {
+        "requests": 16,
+        "successful_requests": 16,
+        "primary_calls": 9,
+        "primary_failures": 6,
+        "primary_slow_successes": 0,
+        "backup_calls": 13,
+        "primary_calls_blocked": 7,
+        "recovered_primary_calls_blocked": 2,
+        "open_trips": 2
+      }
+    },
+    "slow_success": {
+      "disabled": {
+        "requests": 16,
+        "successful_requests": 16,
+        "primary_calls": 16,
+        "primary_failures": 0,
+        "primary_slow_successes": 11,
+        "backup_calls": 0,
+        "primary_calls_blocked": 0,
+        "recovered_primary_calls_blocked": 0,
+        "open_trips": 0
+      },
+      "enabled": {
+        "requests": 16,
+        "successful_requests": 16,
+        "primary_calls": 9,
+        "primary_failures": 0,
+        "primary_slow_successes": 6,
+        "backup_calls": 7,
+        "primary_calls_blocked": 7,
+        "recovered_primary_calls_blocked": 2,
+        "open_trips": 2
+      }
+    }
+  },
+  "source_after": {
+    "sha": "582ba5616654cc22c15044a0bb9709e87ecf87f8",
+    "clean_before_run": true,
+    "status_before_run": "",
+    "source_sha256": {
+      "pyproject.toml": "dfdf996d8bb716caf502ed78c057bed7407b8bd034a8797ffaa6dbdc0613a6b0",
+      "requirements-repro.txt": "90df717ac5a2e41387883d4183b8115f06c5cb2e0b21eb04a1127f9c8f524c2c",
+      "scripts/redis_dual_bucket.lua": "bf5bf3274ff30808488cea265bbeae89c7b98300b25badc686b60e302dc6c744",
+      "scripts/run_controlled_breaker.py": "31a06902237ab8f82881c8a7f70188271e46e4a7c1853ee950fc43ac974a691d",
+      "scripts/run_day1_bench.py": "6ae6666e5928e333aa868dc13f42cd0dd57fe26689cbaea8ee94e9f5e3813f22",
+      "scripts/run_day2_acceptance.py": "c841d664df4e275c689181bd3126d675bfc91221bc31ce61936a6d11284b5f93",
+      "scripts/run_day2_e2e_bridge.py": "1cbee7bd30064361357f804a1bd7e91efc31a468e45e03b1287e3adbf31ab416",
+      "scripts/run_day3_load_200.py": "593dc5f3519662e041db521e4a4ab4f4cd8bd8f711a215cecb00b6a0850a97b9",
+      "scripts/run_final_acceptance.py": "080bda675911af85b4e79e74055801153d2a056fca3c7fce7367469656332e5e",
+      "scripts/verify_redis_lua.py": "cac94fefb1d80cb1ccb36ddfa323cabd4b5d76a7ac7b99ab06addd1502009bc4",
+      "src/aigc_gateway/__init__.py": "768f98f82136ee3fa2a0da502645e40ccf4048b74e5a9317ec4ddeee7c791a7c",
+      "src/aigc_gateway/benchmark.py": "47c2e79817478aa79842e18b55fe69e8251e9b34e729a94ff59c4c696ebaecae",
+      "src/aigc_gateway/circuit_breaker.py": "4fb5efa50e7803996ad3a60030099f7bd9a3bc8b69c29de1dcd9356a1b486d84",
+      "src/aigc_gateway/cli.py": "07ff8b52ec16d93a850115f3f9b0843d204529d9c6fba7cfd7e1360464e3dc82",
+      "src/aigc_gateway/idempotency.py": "3d53068bbf3d36a834ec33795123f41ec9f4468dbf8d8d5df9ce4b1efad872e6",
+      "src/aigc_gateway/observability.py": "fc6f1e4bd335e4a5a754ee30ce2403c4517bbbb550f32cc013370a30727e4a60",
+      "src/aigc_gateway/rate_limiter.py": "e5ce01990e46e9b901af4eddf6f8c3815b65261396bd344cf712f90bec5e81b2",
+      "src/aigc_gateway/router.py": "cf9e13c03f5b299210531adc714a92684cdbf9ada0b3448571d3ab385415c6e6",
+      "src/aigc_gateway/semantic_cache.py": "e55ab2d34706a3a958cc784d7e60a914628c7a01e9f249cd7f9ff27d0d5a515d",
+      "src/aigc_gateway/server.py": "6f5594da51ff98ab11d86335d43c8b23f0caf58ed81c15f46e955b67ce85ea99",
+      "src/aigc_gateway/task_runtime.py": "e8a2df019e0ed8f02ca087944f2c517de1445734bcb4b9435cb3c0e4fdb5d981",
+      "tests/test_circuit_breaker_and_router.py": "46faeef4b5bd627906420037bf2a0ba302961682c198593658e995dfc0490e9b",
+      "tests/test_controlled_breaker_experiment.py": "b3e416f3273842494c6e46253ed30a9fd23ca7ffcbc1589c5a5ad7a16612fbfa",
+      "tests/test_day2_http_contracts.py": "33511ddaab6dbbdf7c55ff21d8796775903858c931d2b44727fb8bbb160d3796",
+      "tests/test_day3_load_contracts.py": "d1d6bb000f2ea56e470f02c356b705d608fb33d6a994a0309338232dda84e586",
+      "tests/test_evidence_process_cleanup.py": "862eb234aa1d23b6efe9360f510f6751e7ab415dca42285c0097b6c2f81dfac3",
+      "tests/test_http_server_sse.py": "4f6b77f1cc5c5564b90e3004607d5f5904af1812c4efed9219276a9b5a06b88e",
+      "tests/test_idempotency_and_dag.py": "f9cddbff76a018010772007a5660f4601b163fcb589b32b2533294bca5d7818e",
+      "tests/test_live_upstream.py": "3a2bfc8c3a708e7351be69a832d55e404de0a164c2916245d1fdce1214ac3028",
+      "tests/test_rate_limiter_and_cache.py": "1645db69cfb4b752013441233372200b2fbf582cabb9f8012b3193bfb0d2fe72",
+      "tests/test_redis_lua_emulation.py": "5522ef865754b7554b0b92dbc6cb9018b15925364e3281792dc5ddc2526fbde3"
+    }
+  },
+  "source_unchanged_during_run": true,
+  "finished_at": "2026-12-12T09:55:43.202929+08:00",
+  "wall_duration_s": 21.72344480000902
+}

@@ -1,0 +1,133 @@
+{
+  "scope": "Single-thread method calls, two simultaneously outstanding probes; no multithread scheduling claim.",
+  "events": [
+    {
+      "event": "initial_failure",
+      "admitted": true,
+      "logical_time_s": 0.0,
+      "snapshot": {
+        "name": "probe_capacity",
+        "state": "CLOSED",
+        "failure_rate": 1.0,
+        "slow_call_rate": 0.0,
+        "window_size": 1,
+        "open_trips": 0
+      }
+    },
+    {
+      "event": "initial_failure",
+      "admitted": true,
+      "logical_time_s": 0.1,
+      "snapshot": {
+        "name": "probe_capacity",
+        "state": "CLOSED",
+        "failure_rate": 1.0,
+        "slow_call_rate": 0.0,
+        "window_size": 2,
+        "open_trips": 0
+      }
+    },
+    {
+      "event": "initial_failure",
+      "admitted": true,
+      "logical_time_s": 0.2,
+      "snapshot": {
+        "name": "probe_capacity",
+        "state": "CLOSED",
+        "failure_rate": 1.0,
+        "slow_call_rate": 0.0,
+        "window_size": 3,
+        "open_trips": 0
+      }
+    },
+    {
+      "event": "initial_failure",
+      "admitted": true,
+      "logical_time_s": 0.3,
+      "snapshot": {
+        "name": "probe_capacity",
+        "state": "CLOSED",
+        "failure_rate": 1.0,
+        "slow_call_rate": 0.0,
+        "window_size": 4,
+        "open_trips": 0
+      }
+    },
+    {
+      "event": "initial_failure",
+      "admitted": true,
+      "logical_time_s": 0.4,
+      "snapshot": {
+        "name": "probe_capacity",
+        "state": "OPEN",
+        "failure_rate": 1.0,
+        "slow_call_rate": 0.0,
+        "window_size": 5,
+        "open_trips": 1
+      }
+    },
+    {
+      "event": "probe_1",
+      "admitted": true,
+      "logical_time_s": 1.5,
+      "snapshot": {
+        "name": "probe_capacity",
+        "state": "HALF_OPEN",
+        "failure_rate": 1.0,
+        "slow_call_rate": 0.0,
+        "window_size": 5,
+        "open_trips": 1
+      }
+    },
+    {
+      "event": "probe_2",
+      "admitted": true,
+      "logical_time_s": 1.5,
+      "snapshot": {
+        "name": "probe_capacity",
+        "state": "HALF_OPEN",
+        "failure_rate": 1.0,
+        "slow_call_rate": 0.0,
+        "window_size": 5,
+        "open_trips": 1
+      }
+    },
+    {
+      "event": "probe_3",
+      "admitted": false,
+      "logical_time_s": 1.5,
+      "snapshot": {
+        "name": "probe_capacity",
+        "state": "HALF_OPEN",
+        "failure_rate": 1.0,
+        "slow_call_rate": 0.0,
+        "window_size": 5,
+        "open_trips": 1
+      }
+    },
+    {
+      "event": "probe_1_success",
+      "logical_time_s": 1.5,
+      "snapshot": {
+        "name": "probe_capacity",
+        "state": "HALF_OPEN",
+        "failure_rate": 1.0,
+        "slow_call_rate": 0.0,
+        "window_size": 5,
+        "open_trips": 1
+      }
+    },
+    {
+      "event": "probe_2_success",
+      "logical_time_s": 1.5,
+      "snapshot": {
+        "name": "probe_capacity",
+        "state": "CLOSED",
+        "failure_rate": 0.0,
+        "slow_call_rate": 0.0,
+        "window_size": 0,
+        "open_trips": 1
+      }
+    }
+  ]
+}

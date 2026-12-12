@@ -1,5 +1,7 @@
 # AIGC-Gateway-Runtime
 
+**12月12日新增证据**：[隔离EWMA的熔断恢复对照](docs/experiments/controlled_breaker_2026-12-12.md)。干净实现`582ba56`上79项测试通过；固定故障轨迹中，主节点失败计数11→6，备用调用11→13，保留恢复滞后的代价。使用真实CB方法和逻辑时间/结果标签，不是网络时延评测；昨日零次开启的负面结果保留。
+
 **复现与交付入口**：[Windows独立环境](docs/reproduce_windows.md) · [三进程联调实测](docs/experiments/day2_gateway_bridge.md) · [200连接实测](docs/experiments/day3_load200.md)。外部LLM未测；本地HTTP与调度链路真实执行，上游质量/计费使用明确的测试替身。
 
 **Day3与最终验收**：[200连接、Lua契约与面试追问](docs/day3_walkthrough.md) · [三张分布式演进图](docs/distributed_evolution.md)。`scripts/run_final_acceptance.py --out <仓库外新目录>` 聚合全套测试、200连接、四种三进程联调、Lua执行与四组混沌实验，前后核对两个仓库的代码SHA与源文件摘要。Redis脚本通过 fakeredis + Lupa 执行，尚未验证真实Redis服务。
